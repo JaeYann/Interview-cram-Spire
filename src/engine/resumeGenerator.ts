@@ -1,4 +1,4 @@
-import { questions } from '../data/questions'
+import { originalQuestions as questions } from '../data/questions'
 import { scenarios } from '../data/scenarios'
 import type { Adventure, Domain, Question } from '../types/game'
 

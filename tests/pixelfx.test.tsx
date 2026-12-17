@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, it, expect } from 'vitest'
 import { Dungeon } from '../src/components/Dungeon'
-import { moves, previewEvents } from '../src/components/MoveBook'
+import { bossCue } from '../src/components/bossCue'
+import { moves, previewEvents, bossMoves, previewBoss } from '../src/components/MoveBook'
 import { sequence, VfxLayer } from '../src/components/VfxLayer'
 import { strips } from '../src/pixelfx/strips'
 import type { BattleEvent } from '../src/engine/types'
@@ -25,6 +26,14 @@ describe('PixelFX 战报回放', () => {
       )
       expect(html).toContain('data-pixelfx=')
       if (move.fx === 'multi_attack') expect(html.match(/data-pixelfx="claw"/g)).toHaveLength(3)
+      record(html)
+    }
+    for (const move of bossMoves) {
+      const state = previewBoss(move)
+      const cue = bossCue(state)
+      expect(cue?.kind).toEqual(move.scene)
+      const html = renderToStaticMarkup(<VfxLayer boss={cue} events={state.events} />)
+      expect(html).toContain('data-pixelfx=')
       record(html)
     }
     const debuff: BattleEvent = { ...eventsFor('curse')[0], label: '易伤', fx: 'debuff' }

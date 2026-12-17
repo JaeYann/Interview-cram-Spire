@@ -5,13 +5,57 @@
   text-shadow: 0 2px 2px #090403;
 }
 
-.move-book .ironbar h1 {
+/* 印金的双页签从铁梁垂下，保留中间舞台的高度。 */
+.book-chapters {
   position: absolute;
   left: 50%;
+  top: 0;
   translate: -50% 0;
-  font-size: clamp(19px, 3.3vh, 32px);
-  letter-spacing: 0.17em;
-  text-indent: 0.17em;
+  height: 100%;
+  display: flex;
+  gap: 8px;
+}
+.book-chapters button {
+  min-width: clamp(136px, 15vw, 210px);
+  height: calc(100% + 7px);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font: 900 clamp(17px, 2.6vh, 24px) / 1.1 var(--serif);
+  letter-spacing: 0.09em;
+  color: #d9bd88;
+  padding-bottom: 7px;
+  filter: drop-shadow(0 3px 0 #120904);
+}
+.book-chapters button::before,
+.book-chapters button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#3a2715, #b58242 82%, #654724);
+  clip-path: polygon(0 0, 100% 0, 100% 82%, 50% 100%, 0 82%);
+}
+.book-chapters button::after {
+  inset: 0 2px 2px;
+  background: var(--grain), linear-gradient(#221911, #412b1b 60%, #241609);
+  background-blend-mode: soft-light, normal;
+}
+.book-chapters button[aria-pressed='true'] {
+  color: #fff0c1;
+}
+.book-chapters button[aria-pressed='true']::before {
+  background: linear-gradient(#96612b, #f3cb73 80%, #825f2c);
+}
+.book-chapters button[aria-pressed='true']::after {
+  background: var(--grain), linear-gradient(#5a170e, #973624 48%, #5a190f);
+  background-blend-mode: soft-light, normal;
+}
+.book-chapters button:hover {
+  filter: drop-shadow(0 3px 0 #120904) brightness(1.22);
 }
 
 .move-back {
@@ -305,9 +349,6 @@
   .move-book .ironbar {
     font-size: 13px;
   }
-  .move-book .ironbar h1 {
-    font-size: 19px;
-  }
   .move-field {
     --side: 24vw;
     --actor-h: min(41vw, 24vh);
@@ -365,5 +406,103 @@
   }
   .title-screen .home-bar .tools button {
     padding-inline: 6px;
+  }
+}
+
+/* 头像铜章沿用战斗原画，放大并裁去脚部。 */
+.move-book .boss-rack {
+  grid-template-columns: 4fr 3fr;
+  padding-inline: max(3vw, calc(50% - 503px));
+  column-gap: clamp(16px, 5vw, 70px);
+}
+.move-book .boss-rack .move-row {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+}
+.boss-portraits button span {
+  position: relative;
+  overflow: hidden;
+  background: var(--grain), radial-gradient(var(--tone), #190f08 85%);
+  background-blend-mode: soft-light, normal;
+}
+.boss-portraits button span svg {
+  width: 143%;
+  max-width: none;
+  height: auto;
+  position: absolute;
+  left: 50%;
+  top: 1%;
+  translate: -50% 0;
+}
+.boss-portraits button[aria-pressed='true'] span {
+  background: var(--grain), radial-gradient(#d7a44b, var(--tone) 87%);
+  border-color: #ffedaf;
+}
+.boss-portraits button[aria-pressed='false'] svg {
+  filter: sepia(0.28) brightness(0.86);
+}
+.boss-portraits button:hover svg {
+  filter: none;
+}
+
+@media (max-width: 960px) {
+  .boss-rack .move-row button span {
+    width: 52px;
+  }
+}
+
+@media (max-width: 620px) {
+  .book-chapters {
+    gap: 4px;
+  }
+  .book-chapters button {
+    min-width: clamp(69px, 23vw, 112px);
+    font-size: clamp(14px, 3.8vw, 17px);
+    letter-spacing: 0.02em;
+  }
+  .book-chapters .art {
+    display: none;
+  }
+  .move-book .boss-rack {
+    grid-template-columns: 1fr;
+    row-gap: 12px;
+    padding-inline: 1vw;
+  }
+  .boss-rack .flourish {
+    display: none;
+  }
+  .boss-rack .move-row {
+    margin: 0;
+  }
+  .boss-rack .boss-portraits button span {
+    width: clamp(47px, 13vw, 60px);
+  }
+  .boss-rack .boss-scenes button span {
+    width: clamp(34px, 9vw, 42px);
+  }
+  .boss-rack .boss-scenes {
+    padding-top: 10px;
+    border-top: 1px solid #91652e;
+    box-shadow: 0 -2px #211306;
+  }
+  .boss-rack .boss-scenes button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+  }
+}
+@media (max-width: 420px) {
+  .move-back {
+    gap: 3px;
+  }
+  .move-back .art {
+    width: 20px;
+  }
+}
+@media (max-width: 360px) {
+  .move-back .art {
+    display: none;
   }
 }

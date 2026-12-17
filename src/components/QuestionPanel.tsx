@@ -3,6 +3,7 @@ import { useGameStore } from '../store/useGameStore'
 import type { GameState } from '../engine/types'
 import { getFloor } from '../data/enemies'
 import { accent, letters, names } from '../ui'
+import { CourseLink } from './CourseLink'
 import { ScrollBack } from './Art'
 export function Code({ text }: { text: string }) {
   return (
@@ -87,6 +88,7 @@ export function QuestionPanel({ s, resolving }: { s: GameState; resolving: boole
             {'☆'.repeat(3 - q.difficulty)}
           </span>
           <b>{s.isFollowUp ? '连环追问' : '第 ' + s.turn + ' 回合'}</b>
+          {q.coursePart && f && <CourseLink part={q.coursePart} />}
           <Timer s={s} />
           {!f && s.hintVisible && <span className="hint">提示 · {q.hint}</span>}
         </header>

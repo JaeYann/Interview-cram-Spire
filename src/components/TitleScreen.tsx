@@ -46,7 +46,7 @@ function Contract({ resume, best, choose }: { resume?: boolean; best: number; ch
       <span className="contract-body">
         <small>{resume ? '自定义简历模式' : '普通模式'}</small>
         <strong>{resume ? '简历深挖拷打' : '经典八股试炼'}</strong>
-        <span>{resume ? '按项目定制追问' : '四大模块 · 80 道题'}</span>
+        <span>{resume ? '按项目定制追问' : '黑马 2023 · 80 道题'}</span>
         <span className="record">最高 {best} / 12 层</span>
         <b>{resume ? '导入简历' : '选择领域'}</b>
       </span>

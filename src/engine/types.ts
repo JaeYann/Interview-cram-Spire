@@ -3,7 +3,7 @@ import type { EnemyId, IntentKind } from '../data/enemies'
 
 export interface BattleEvent {
   kind: 'damage' | 'shield' | 'heal' | 'buff' | 'debuff' | 'miss'
-  fx: IntentKind | 'slash' | 'critical' | 'pierce' | 'guard' | 'purify' | 'heal' | 'buff'
+  fx: IntentKind | 'phase' | 'slash' | 'critical' | 'pierce' | 'guard' | 'purify' | 'heal' | 'buff'
   target: 'player' | 'enemy'
   label: string
   amount: number // 单击原始数值，格挡量见 blocked

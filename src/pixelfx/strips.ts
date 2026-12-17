@@ -17,6 +17,18 @@ import drain from './drain.png'
 import hex from './hex.png'
 import thorn from './thorn.png'
 import charge from './charge.png'
+import inferno from './inferno.png'
+import molten from './molten.png'
+import pyre from './pyre.png'
+import fangs from './fangs.png'
+import rime from './rime.png'
+import fracture from './fracture.png'
+import clock from './clock.png'
+import rewind from './rewind.png'
+import sand from './sand.png'
+import sweep from './sweep.png'
+import phalanx from './phalanx.png'
+import unbound from './unbound.png'
 
 export const strips = {
   torch: { src: torch, width: 46, height: 66, frames: 30 },
@@ -37,4 +49,16 @@ export const strips = {
   hex: { src: hex, width: 136, height: 128, frames: 20 },
   thorn: { src: thorn, width: 206, height: 92, frames: 19 },
   charge: { src: charge, width: 120, height: 86, frames: 24 },
+  inferno: { src: inferno, width: 136, height: 240, frames: 25 },
+  molten: { src: molten, width: 200, height: 120, frames: 20 },
+  pyre: { src: pyre, width: 96, height: 112, frames: 29 },
+  fangs: { src: fangs, width: 192, height: 112, frames: 21 },
+  rime: { src: rime, width: 220, height: 192, frames: 18 },
+  fracture: { src: fracture, width: 164, height: 96, frames: 24 },
+  clock: { src: clock, width: 146, height: 128, frames: 26 },
+  rewind: { src: rewind, width: 200, height: 150, frames: 20 },
+  sand: { src: sand, width: 176, height: 100, frames: 23 },
+  sweep: { src: sweep, width: 184, height: 80, frames: 16 },
+  phalanx: { src: phalanx, width: 192, height: 130, frames: 21 },
+  unbound: { src: unbound, width: 96, height: 140, frames: 29 },
 } as const

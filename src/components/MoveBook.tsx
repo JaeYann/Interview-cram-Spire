@@ -1,6 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { bossPhases } from '../data/bossPhases'
 import { enemies } from '../data/enemies'
 import { answer, playCard, startRun } from '../engine/combat'
+import { dealQuestion } from '../engine/questionPicker'
+import { accent, names, stages } from '../ui'
+import { bossCue } from './bossCue'
 import { applyIntent } from '../engine/intents'
 import { Art, Flourish } from './Art'
 import { Dungeon } from './Dungeon'
@@ -179,8 +183,145 @@ export function previewEvents({ fx, enemy, floor }: (typeof moves)[number]) {
   }
 }
 
+const bossScenes = [
+  { key: 'skill', name: '专属技能', icon: 'sword' },
+  { key: 'phase', name: '阶段切换', icon: 'fire' },
+  { key: 'death', name: '死亡动画', icon: 'skull' },
+] as const
+
+const bosses = [
+  {
+    enemy: 'redisson',
+    floor: 3,
+    turn: 1,
+    skill: { title: '脑裂重击', text: '分布式锁砸落时，脑裂追加 6 点伤害，合计 22 点。' },
+    phase: { title: bossPhases.redisson.name, text: '生命跌破一半，铁锁烧红。偶数回合看门狗仍会续期。' },
+    death: { title: '锁链焚尽', text: '最后一击熔断锁链，看门狗再也无法续期。' },
+  },
+  {
+    enemy: 'innodb',
+    floor: 6,
+    turn: 1,
+    skill: { title: '双头狂击', text: '狂暴后，两颗头颅轮番出击，各造成 12 点伤害。' },
+    phase: { title: bossPhases.innodb.name, text: '生命跌破一半，双头苏醒。偶数回合锁牌数增至两张。' },
+    death: { title: '冰棱碎解', text: '两颗头颅随冰棱一同碎裂，死锁解除。' },
+  },
+  {
+    enemy: 'fullgc',
+    floor: 9,
+    turn: 3,
+    skill: { title: 'STW 停顿', text: '答对可打断停顿。答错受到 35 点伤害，下回合精力减 1。' },
+    phase: { title: bossPhases.fullgc.name, text: '生命跌破一半，巨像的时钟倒转。留意下一次蓄力。' },
+    death: { title: '时间坍缩', text: '巨像随最后一声钟鸣消失，停顿的世界重新运转。' },
+  },
+  {
+    enemy: 'aqs',
+    floor: 12,
+    turn: 2,
+    skill: { title: '同步连击', text: '三道攻势依次抵达。计入 CAS 自旋后，每击造成 10 点伤害。' },
+    phase: { title: bossPhases.aqs.name, text: '生命跌破一半，统帅布下影阵。继续答对可击破同步屏障。' },
+    death: { title: '万影归寂', text: '同步队列清空，统帅与万千残影一同消散。' },
+  },
+] as const
+
+export const bossMoves = bosses.flatMap((boss) =>
+  bossScenes.map(({ key, name }) => ({
+    enemy: boss.enemy,
+    floor: boss.floor,
+    turn: boss.turn,
+    scene: key,
+    name,
+    ...boss[key],
+  })),
+)
+
+// 用和实战相同的答题流程跨越生命阈值，避免图鉴自行伪造伤害、转阶段和击杀战报。
+export function previewBoss({ enemy, floor, turn, scene }: (typeof bossMoves)[number]) {
+  const { domain, maxHp } = enemies[enemy]
+  const s = startRun(domain, [], 0, 1)
+  s.floor = floor
+  s.enemyId = enemy
+  s.turn = scene === 'skill' ? turn : 1
+  s.phaseTwo = scene === 'death' || (scene === 'skill' && enemy === 'innodb')
+  s.enemyShield = 0
+  s.enemyHp = s.phaseTwo ? Math.floor(maxHp * 0.4) : maxHp
+  if (scene === 'phase') s.enemyHp = Math.ceil(maxHp / 2) + 1
+  if (scene === 'death') s.enemyHp = 10
+  s.barrier = enemy === 'aqs' ? 2 : 0
+  dealQuestion(s, 0)
+  const correct = s.question.answerIndex
+  const result = answer(s, scene === 'skill' ? (correct + 1) % 4 : correct, 1000)
+  result.events = result.events.filter((event) => event.fx !== 'curse')
+  return result
+}
+
+function BossRack({ index, select }: { index: number; select: (index: number) => void }) {
+  const bossIndex = Math.floor(index / bossScenes.length)
+  const sceneIndex = index % bossScenes.length
+  return (
+    <nav className="move-rack boss-rack" aria-label="首领招式">
+      <div>
+        <Flourish>四域首领</Flourish>
+        <div className="move-row boss-portraits" role="group" aria-label="选择首领">
+          {bosses.map(({ enemy, floor }, i) => {
+            const { domain, name } = enemies[enemy]
+            return (
+              <button
+                key={enemy}
+                style={accent(domain)}
+                aria-label={names[domain] + ' · ' + name}
+                title={'第 ' + floor + ' 层 · ' + name}
+                aria-pressed={bossIndex === i}
+                onClick={() => select(i * bossScenes.length + sceneIndex)}
+              >
+                <span>
+                  <Monster id={enemy} floor={floor} />
+                </span>
+                {names[domain]}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      <div>
+        <Flourish>演示</Flourish>
+        <div className="move-row boss-scenes" role="group" aria-label="选择演示">
+          {bossScenes.map(({ key, name, icon }, i) => (
+            <button
+              key={key}
+              aria-pressed={sceneIndex === i}
+              onClick={() => select(bossIndex * bossScenes.length + i)}
+            >
+              <span>
+                <Art id={icon} size={36} />
+              </span>
+              {name}
+            </button>
+          ))}
+        </div>
+      </div>
+    </nav>
+  )
+}
+
+const chapters = [
+  { id: 'boss', title: '首领图鉴', icon: 'crown' },
+  { id: 'normal', title: '常规招式', icon: 'sword' },
+] as const
+type Chapter = (typeof chapters)[number]['id']
+
 export function MoveBook({ close }: { close: () => void }) {
-  const [{ index, play, slow }, setPage] = useState({ index: 0, play: 0, slow: false })
+  const [page, setPage] = useState({
+    chapter: 'boss' as Chapter,
+    boss: 0,
+    normal: 0,
+    play: 0,
+    slow: false,
+  })
+  const { chapter, play, slow } = page
+  const isBoss = chapter === 'boss'
+  const index = page[chapter]
+  const entries = isBoss ? bossMoves : moves
   const stage = useRef<HTMLDivElement>(null)
   // Slow only this replay, including the windup, impacts and damage numbers.
   useLayoutEffect(() => {
@@ -189,18 +330,25 @@ export function MoveBook({ close }: { close: () => void }) {
       animation.playbackRate = 0.35
     })
   }, [play, slow])
-  const move = moves[index]
-  const events = useMemo(() => previewEvents(move), [move])
+  const move = entries[index]
+  const { events, cue } = useMemo(() => {
+    if ('scene' in move) {
+      const state = previewBoss(move)
+      return { events: state.events, cue: bossCue(state) }
+    }
+    return { events: previewEvents(move), cue: undefined }
+  }, [move])
   const hits = events.filter((e) => e.kind === 'damage')
   const motion =
     hits[0]?.target === 'enemy'
       ? 'hit-enemy perform-' + hits[0].fx
       : hits.length
-        ? 'hit-player suffer-' + move.fx
+        ? 'hit-player suffer-' + hits[0].fx
         : ''
   function turn(offset: number, slow = false) {
     setPage((page) => ({
-      index: (page.index + offset + moves.length) % moves.length,
+      ...page,
+      [page.chapter]: (page[page.chapter] + offset + entries.length) % entries.length,
       play: page.play + 1,
       slow,
     }))
@@ -215,7 +363,7 @@ export function MoveBook({ close }: { close: () => void }) {
     }
     window.addEventListener('keydown', keyboard)
     return () => window.removeEventListener('keydown', keyboard)
-  }, [close])
+  }, [close, entries])
 
   return (
     <main className="world move-book">
@@ -224,23 +372,35 @@ export function MoveBook({ close }: { close: () => void }) {
           <Art id="tower" size={27} />
           返回大厅
         </button>
-        <h1>招式图鉴</h1>
+        <h1 className="sr-only">招式图鉴</h1>
+        <div className="book-chapters" role="group" aria-label="图鉴章节">
+          {chapters.map(({ id, title, icon }) => (
+            <button
+              key={id}
+              aria-pressed={chapter === id}
+              onClick={() => setPage((p) => ({ ...p, chapter: id, play: p.play + 1, slow: false }))}
+            >
+              <Art id={icon} size={28} /> {title}
+            </button>
+          ))}
+        </div>
         <span className="num">
-          {String(index + 1).padStart(2, '0')} / {moves.length}
+          {String(index + 1).padStart(2, '0')} / {entries.length}
         </span>
       </header>
       <section className="move-field">
         <Dungeon />
         <div className="move-caption" aria-live="polite" aria-atomic="true">
           <Flourish>
-            {index < playerMoves.length ? '求职者' : '考官'} · {move.name}
+            {isBoss ? stages[enemies[move.enemy].domain] : index < playerMoves.length ? '求职者' : '考官'}{' '}
+            · {move.name}
           </Flourish>
           <h2>{move.title}</h2>
           <p>{move.text}</p>
         </div>
         <div
           ref={stage}
-          className={'move-show ' + motion}
+          className={['move-show', motion, cue?.className].join(' ')}
           key={play}
           style={{ '--blows': hits.length } as CSSProperties}
         >
@@ -253,12 +413,17 @@ export function MoveBook({ close }: { close: () => void }) {
             </div>
             <div className="move-actor foe">
               <div className="figure">
-                <Monster id={move.enemy} floor={move.floor} />
+                <Monster id={move.enemy} floor={move.floor} phase2={cue?.enraged} />
               </div>
               <span>{enemies[move.enemy].name}</span>
             </div>
           </div>
-          <VfxLayer events={events} charge={move.fx === 'charge'} thorns={move.fx === 'thorns'} />
+          <VfxLayer
+            events={events}
+            boss={cue}
+            charge={'fx' in move && move.fx === 'charge'}
+            thorns={'fx' in move && move.fx === 'thorns'}
+          />
         </div>
         <div className="move-controls">
           <button className="brass" onClick={() => turn(-1)} aria-label="上一招" title="上一招 (←)">
@@ -276,28 +441,32 @@ export function MoveBook({ close }: { close: () => void }) {
           </button>
         </div>
       </section>
-      <nav className="move-rack" aria-label="选择招式">
-        {[playerMoves, enemyMoves].map((group, i) => (
-          <div key={i}>
-            <Flourish>{i ? '考官' : '求职者'}</Flourish>
-            <div className="move-row">
-              {group.map((item) => (
-                <button
-                  key={item.fx}
-                  aria-pressed={item === move}
-                  title={item.title}
-                  onClick={() => turn(moves.indexOf(item) - index)}
-                >
-                  <span>
-                    <Art id={item.icon} size={36} />
-                  </span>
-                  {item.name}
-                </button>
-              ))}
+      {isBoss ? (
+        <BossRack index={index} select={(next) => turn(next - index)} />
+      ) : (
+        <nav className="move-rack" aria-label="选择招式">
+          {[playerMoves, enemyMoves].map((group, i) => (
+            <div key={i}>
+              <Flourish>{i ? '考官' : '求职者'}</Flourish>
+              <div className="move-row">
+                {group.map((item) => (
+                  <button
+                    key={item.fx}
+                    aria-pressed={item === move}
+                    title={item.title}
+                    onClick={() => turn(moves.indexOf(item) - index)}
+                  >
+                    <span>
+                      <Art id={item.icon} size={36} />
+                    </span>
+                    {item.name}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
-      </nav>
+          ))}
+        </nav>
+      )}
     </main>
   )
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { moves, previewEvents } from '../src/components/MoveBook'
-import { enemyPool } from '../src/data/enemies'
+import { bossMoves, moves, previewBoss, previewEvents } from '../src/components/MoveBook'
+import { bossCue } from '../src/components/bossCue'
+import { enemies, enemyPool } from '../src/data/enemies'
 import type { BattleEvent } from '../src/engine/types'
 
 type Effect = [BattleEvent['fx'], BattleEvent['target'], number]
@@ -33,7 +34,7 @@ const expected: Record<(typeof moves)[number]['fx'], Effect[]> = {
 }
 
 describe('招式图鉴', () => {
-  it('默认演示暴击，14 招均可独立选择', () => {
+  it('常规页首招为暴击，14 招均可独立选择', () => {
     expect(moves[0].fx).toBe('critical')
     expect(moves).toHaveLength(14)
     expect(new Set(moves.map((m) => m.fx)).size).toBe(14)
@@ -46,6 +47,53 @@ describe('招式图鉴', () => {
     expect(previewEvents(move)).toEqual(events)
     if (move.fx === 'pierce') {
       expect(events[0]).toMatchObject({ blocked: 0, shieldBefore: 12, shieldAfter: 12 })
+    }
+  })
+})
+
+describe('首领图鉴', () => {
+  const damage = {
+    redisson: [22],
+    innodb: [12, 12],
+    fullgc: [35],
+    aqs: [10, 10, 10],
+  }
+
+  it('四域首领各有专属技能、阶段切换和死亡动画', () => {
+    expect(bossMoves[0]).toMatchObject({ enemy: 'redisson', scene: 'skill' })
+    expect(bossMoves).toHaveLength(12)
+    expect(new Set(bossMoves.map((m) => m.title)).size).toBe(12)
+    for (const id of Object.keys(damage)) {
+      expect(bossMoves.filter((m) => m.enemy === id).map((m) => m.scene)).toEqual([
+        'skill',
+        'phase',
+        'death',
+      ])
+    }
+  })
+
+  it.each(bossMoves)('$title 对应实战结算及首领演出，重播不依赖上一局', (move) => {
+    const state = previewBoss(move)
+    expect(enemyPool(move)).toContain(move.enemy)
+    const boss = enemies[move.enemy]
+    expect(state.question.domain).toBe(boss.domain)
+    expect(previewBoss(move)).toEqual(state)
+    expect(bossCue(state)).toMatchObject({ id: move.enemy, kind: move.scene })
+    const hits = state.events.filter((e) => e.kind === 'damage')
+    if (move.scene === 'skill') {
+      expect(hits.map((hit) => hit.amount)).toEqual(damage[move.enemy])
+      expect(hits.every((hit) => hit.target === 'player' && hit.label === move.title)).toBe(true)
+    } else {
+      expect(hits[0].target).toBe('enemy')
+      if (move.scene === 'phase') {
+        expect(hits[0].hpBefore).toBeGreaterThan(boss.maxHp / 2)
+        expect(state.enemyHp).toBeGreaterThan(0)
+        expect(state.enemyHp).toBeLessThan(boss.maxHp / 2)
+        expect(state.phaseTwo).toBe(true)
+      } else {
+        expect(hits[0].hpBefore).toBe(10)
+        expect(state.enemyHp).toBe(0)
+      }
     }
   })
 })

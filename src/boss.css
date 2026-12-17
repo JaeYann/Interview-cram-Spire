@@ -1,0 +1,385 @@
+/* Both the book and the battlefield share the same actor-relative coordinates. */
+.boss-redisson {
+  --ritual: #ffa854;
+}
+.boss-innodb {
+  --ritual: #afdeec;
+}
+.boss-fullgc {
+  --ritual: #f9cf77;
+}
+.boss-aqs {
+  --ritual: #e9b7c5;
+}
+
+.boss-effects {
+  pointer-events: none;
+}
+.combat .boss-effects.phase {
+  top: calc(var(--py) - 0.08 * var(--diam));
+}
+.combat .phase-call {
+  bottom: 12%;
+}
+.move-book .phase-call {
+  bottom: 8%;
+}
+.boss-skill .flying-chain {
+  display: none;
+}
+.molten-chain,
+.order-spear,
+.boss-clock {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+.molten-chain {
+  width: 110%;
+  left: 34%;
+  top: 34%;
+  transform-origin: 6% 50%;
+  animation: lock-snare 0.75s ease-out both;
+}
+.molten-chain.lower {
+  scale: 1 -1;
+  top: 39%;
+  animation-delay: 45ms;
+}
+@keyframes lock-snare {
+  from {
+    transform: translate(126%, 0) rotate(-5deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  47%,
+  58% {
+    transform: translate(-32%, 7%) rotate(-19deg);
+  }
+  to {
+    transform: translate(41%, -12%) rotate(-17deg);
+    opacity: 0;
+  }
+}
+.boss-clock {
+  width: 114%;
+  height: 114%;
+  left: -7%;
+  top: -7%;
+  animation: hour-stop 0.66s both;
+}
+@keyframes hour-stop {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-84deg);
+  }
+  22%,
+  55% {
+    opacity: 1;
+    transform: scale(0.94);
+  }
+  68% {
+    opacity: 0.8;
+    transform: scale(1.06);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.32);
+  }
+}
+.boss-clock.backward {
+  width: 101%;
+  height: 101%;
+  top: -5%;
+  left: -0.5%;
+  animation: turn-back 1.04s 0.32s both;
+}
+@keyframes turn-back {
+  from {
+    opacity: 0;
+    transform: scale(0.22) rotate(64deg);
+  }
+  25%,
+  77% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.75) rotate(-76deg);
+  }
+}
+.reverse-hand {
+  transform-origin: 110px 110px;
+  animation: backwind 1s 0.35s steps(28, end) both;
+}
+@keyframes backwind {
+  to {
+    transform: rotate(-640deg);
+  }
+}
+.order-spear {
+  width: 135%;
+  left: 51%;
+  top: var(--lane);
+  transform-origin: 0 50%;
+  animation: pike-strike 0.335s var(--flight) linear both;
+}
+@keyframes pike-strike {
+  from {
+    transform: rotate(var(--tilt)) translate(115%, -50%);
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  37%,
+  48% {
+    transform: rotate(var(--tilt)) translate(-10%, -50%);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--tilt)) translate(-88%, -50%);
+    opacity: 0;
+  }
+}
+.phase-call {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  white-space: nowrap;
+  translate: -50% 0;
+  background: linear-gradient(90deg, transparent, #1b0c06e8 16% 84%, transparent);
+  color: var(--ritual);
+  border-block: 2px solid;
+  padding: 3px 1.4em;
+  font: 900 clamp(17px, 3.3vh, 37px) / 1.35 var(--serif);
+  letter-spacing: 0.14em;
+  text-shadow: 2px 2px #130904;
+  animation: phase-call 1.15s 0.4s both;
+}
+@keyframes phase-call {
+  0% {
+    opacity: 0;
+    transform: scale(0.56);
+  }
+  14% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  25%,
+  81% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-20%);
+  }
+}
+
+/* Follow-through is different for each caster, independent of the arena shake. */
+.boss-redisson.boss-skill.hit-player .foe .figure {
+  animation: lock-smash 0.86s both;
+  transform-origin: 48% 95%;
+}
+@keyframes lock-smash {
+  28% {
+    transform: translate(8%, -6%) rotate(9deg);
+  }
+  45%,
+  54% {
+    transform: translate(-17%, 1%) skew(12deg) scaleY(0.9);
+  }
+  79% {
+    transform: translate(-3%, -2%) rotate(-2deg);
+  }
+}
+.boss-innodb.boss-skill.hit-player .foe .figure {
+  animation: twin-bite 0.65s both;
+}
+@keyframes twin-bite {
+  10% {
+    transform: translate(4%, 2%);
+  }
+  23%,
+  28% {
+    transform: translate(-14%, -6%) rotate(5deg);
+  }
+  39% {
+    transform: translate(1%, -2%);
+  }
+  47%,
+  55% {
+    transform: translate(-20%, 4%) rotate(-8deg);
+  }
+}
+.boss-fullgc.boss-skill.hit-player .foe .figure {
+  animation: hour-pulse 0.94s both;
+}
+@keyframes hour-pulse {
+  0%,
+  38% {
+    transform: scale(1.04);
+    filter: grayscale(1);
+  }
+  43%,
+  55% {
+    transform: scale(0.97);
+    filter: brightness(1.8) sepia(0.8);
+  }
+}
+.boss-aqs.boss-skill.hit-player .foe .figure {
+  animation: commander 0.16s 3 both;
+}
+@keyframes commander {
+  22% {
+    transform: translateX(5%) rotate(4deg);
+  }
+  78%,
+  92% {
+    transform: translateX(-14%) rotate(-3deg);
+  }
+}
+
+.boss-phase .foe .figure > svg {
+  animation: awaken 1.38s both;
+  transform-origin: 50% 94%;
+}
+@keyframes awaken {
+  0%,
+  28% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(1.06, 0.89);
+  }
+  51%,
+  59% {
+    transform: scale(1.06) translateY(-5%);
+    filter: brightness(1.5);
+  }
+  85% {
+    transform: scale(1.02);
+  }
+}
+.boss-phase .new-form {
+  animation: unseal 0.77s 0.4s both;
+}
+@keyframes unseal {
+  from {
+    opacity: 0;
+  }
+  47% {
+    opacity: 1;
+    filter: brightness(1.95);
+  }
+  to {
+    opacity: 1;
+  }
+}
+.dial-hand {
+  transform-origin: 0 0;
+  animation: backwind 3s steps(24, end) infinite;
+}
+.boss-fullgc .dial-hand {
+  animation-name: back-tick;
+}
+@keyframes back-tick {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+.flame-vein {
+  animation: ember-tick 0.69s alternate infinite;
+}
+@keyframes ember-tick {
+  to {
+    opacity: 0.52;
+  }
+}
+.shadow-guard {
+  animation: shade-watch 1.9s ease-in-out infinite alternate;
+}
+@keyframes shade-watch {
+  to {
+    opacity: 0.57;
+    translate: 0 -6px;
+  }
+}
+.fallen-boss {
+  position: absolute;
+  inset: 0;
+  animation: body-fade var(--fall-duration) var(--fall-start) both;
+}
+@keyframes body-fade {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.boss-death .foe .figure,
+.boss-death .foe .intent {
+  /* The original actor remains in place until the first pixel frame is drawn. */
+  transition: visibility 0s 0.61s;
+  visibility: hidden;
+}
+.boss-death .foe .figure {
+  animation: fall-contact 0.61s both !important;
+}
+@keyframes fall-contact {
+  0%,
+  27% {
+    visibility: visible;
+    filter: none;
+  }
+  36% {
+    visibility: visible;
+    filter: brightness(0) invert(1);
+    transform: translate(4%, -1%);
+  }
+  47%,
+  99.9% {
+    visibility: visible;
+    filter: none;
+    transform: none;
+  }
+  100% {
+    visibility: hidden;
+  }
+}
+.boss-death .foe .figure > svg {
+  animation: none;
+}
+.boss-death .foe .conditions {
+  display: none;
+}
+.boss-death .foe .hp-fill {
+  transition-duration: 0.18s;
+}
+@media (max-width: 600px) {
+  .phase-call {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boss-death .foe .figure {
+    visibility: visible;
+    animation: none !important;
+    filter: grayscale(1);
+    opacity: 0.45;
+  }
+  .boss-phase .new-form,
+  .boss-phase .foe .figure > svg,
+  .dial-hand,
+  .shadow-guard,
+  .flame-vein,
+  .boss-skill.hit-player .foe .figure {
+    animation: none !important;
+  }
+}

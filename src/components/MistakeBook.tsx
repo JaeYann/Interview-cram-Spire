@@ -5,6 +5,7 @@ import { useGameStore } from '../store/useGameStore'
 import type { Domain } from '../types/game'
 import { accent, domains, names } from '../ui'
 import { Art } from './Art'
+import { CourseLink } from './CourseLink'
 import { Code } from './QuestionPanel'
 import '../book.css'
 
@@ -146,6 +147,7 @@ function ReviewEntry({ entry }: { entry: Entry }) {
         </b>
         {q.explanation}
       </p>
+      {q.coursePart && <CourseLink part={q.coursePart} />}
     </article>
   )
 }

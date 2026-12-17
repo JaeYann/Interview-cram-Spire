@@ -1,8 +1,10 @@
-import { questionById } from '../data/questions'
+import { questionById, originalQuestions } from '../data/questions'
+import { courseName, reviewUrl } from '../data/course'
 import type { Mistake } from './types'
 import type { Question } from '../types/game'
 import { letters, names } from '../ui'
 
+const originalById = new Map(originalQuestions.map((q) => [q.id, q]))
 export type Entry = Mistake & { question: Question }
 export const option = (q: Question, index: number) =>
   index < 0 ? '背水一战超时，未作答' : `${letters[index]}. ${q.options[index]}`
@@ -22,7 +24,7 @@ export function sourceName(item: Mistake) {
 export function entriesFor(mistakes: Mistake[]): Entry[] {
   return mistakes
     .flatMap((m) => {
-      const question = m.question ?? questionById.get(m.questionId)
+      const question = m.question ?? questionById.get(m.questionId) ?? originalById.get(m.questionId)
       return question ? [{ ...m, question }] : []
     })
     .sort((a, b) => b.at - a.at)
@@ -66,6 +68,7 @@ export function markdown(rows: Entry[], title: string, heading = true) {
       `- **我的选择**　${option(q, selected)}\n- **正确答案**　${option(q, q.answerIndex)}`,
       `**解析**　${q.explanation}`,
     )
+    if (q.coursePart) lines.push(`[复习 · ${courseName} · P${q.coursePart}](${reviewUrl(q.coursePart)})`)
     return lines.join('\n\n')
   })
   return (

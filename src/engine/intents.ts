@@ -1,3 +1,4 @@
+import { bossPhases, type BossId } from '../data/bossPhases'
 import { cards } from '../data/cards'
 import { enemies, getFloor, type Move } from '../data/enemies'
 import { addCard } from './deck'
@@ -117,10 +118,12 @@ function lockCards(s: GameState, count: number) {
 }
 
 export function syncEnemyPhase(s: GameState) {
-  if (s.enemyId !== 'innodb' || s.phaseTwo || !s.enemyHp || s.enemyHp * 2 >= enemies.innodb.maxHp) return
+  if (!(s.enemyId in bossPhases) || s.phaseTwo || !s.enemyHp || s.enemyHp * 2 >= enemies[s.enemyId].maxHp) return
+  const phase = bossPhases[s.enemyId as BossId]
   s.phaseTwo = true
-  signal(s, 'enemy', 'buff', '双头狂暴')
-  log(s, '双头狂暴 · 攻击与死锁强化')
+  signal(s, 'enemy', 'buff', phase.name, 0, 'phase')
+  log(s, phase.name + ' · ' + phase.text)
+  if (s.enemyId !== 'innodb') return
   // 反客为主可能在作答前打入下一阶段，此时立即强化当前招式。
   if (s.phase === 'combat' && moveFor(s).lock) lockCards(s, 1)
 }
@@ -209,7 +212,10 @@ export function getStatuses(s: GameState, target: 'player' | 'enemy'): Status[] 
     if (s.gambleStartedAt !== null) add('attack', '背水', '6 秒内答对伤害 ×2.2，答错或超时承受 ×1.5 伤害。', 1)
   } else {
     if (s.thorns) add('thorns', '荆棘 ' + s.thorns, '每次受到攻击反弹 ' + s.thorns + ' 点伤害。', 1)
-    if (s.phaseTwo) add('phase', '双头狂暴', '进入第二阶段，攻击和锁牌强化。')
+    if (s.phaseTwo && s.enemyId in bossPhases) {
+      const phase = bossPhases[s.enemyId as BossId]
+      add('phase', phase.name, phase.text)
+    }
     if (s.enemyId === 'trainer') add('phase', move.name, '锁逐回合升级，降至半血后直接升级为重量级锁。')
     if (s.enemyId === 'foreman') add('queue', '队列 ' + ((s.turn - 1) % 3 + 1) + '/3', '每回合增加一层，满三层触发拒绝策略。')
     if (s.enemyId === 'leak') add('heap', '泄漏', '回合开始占用 20% 堆内存。')

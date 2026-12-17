@@ -767,7 +767,29 @@ function Bestiary({ id, phase2, floor }: MonsterProps) {
     case 'disaster':
       return <Cinder tier={2} />
     case 'redisson':
-      return <Cinder tier={3} />
+      return (
+        <>
+          <Cinder tier={3} />
+          {phase2 && (
+            <g className="new-form">
+              <g className="flame-vein">
+                {cut(
+                  'M101 143L103 157L95 161L105 171L99 188L115 174L122 179L132 161M187 101L206 88L204 103L231 84L237 91M242 143L227 171L250 166L234 193L259 186L254 207',
+                  8,
+                  '#932011',
+                )}
+                {cut(
+                  'M101 143L103 157L95 161L105 171L99 188L115 174L122 179L132 161M187 101L206 88L204 103L231 84L237 91M242 143L227 171L250 166L234 193L259 186L254 207',
+                  3,
+                  '#ffda60',
+                )}
+              </g>
+              <Flame at="translate(205 88) rotate(15) scale(1.16)" />
+              <Flame at="translate(250 97) rotate(30) scale(.95)" />
+            </g>
+          )}
+        </>
+      )
     case 'ghost':
       return <Ghost />
     case 'vampire':
@@ -785,7 +807,11 @@ function Bestiary({ id, phase2, floor }: MonsterProps) {
       return (
         <>
           <GateBeast tier={3} />
-          {phase2 && <ArmoredPhase />}
+          {phase2 && (
+            <g className="new-form">
+              <ArmoredPhase />
+            </g>
+          )}
         </>
       )
     case 'gargoyle':
@@ -812,7 +838,7 @@ function Bestiary({ id, phase2, floor }: MonsterProps) {
               [226, 214, -24, 0.86],
             ]}
           />
-          <Dial at="translate(150 231) rotate(9)" />
+          <Dial at="translate(150 231) rotate(9)" reverse={phase2} />
         </>
       )
     case 'assassin':
@@ -824,7 +850,36 @@ function Bestiary({ id, phase2, floor }: MonsterProps) {
     case 'trainer':
       return <Sentry tier={2} />
     case 'aqs':
-      return <Sentry tier={3} />
+      return (
+        <>
+          {phase2 && (
+            <g className="new-form">
+              <g className="shadow-guard">
+                {[1, -1].map((side) => (
+                  <g
+                    key={side}
+                    transform={`translate(${side === 1 ? 34 : 286} ${side === 1 ? 37 : 30}) scale(${side} 1)`}
+                  >
+                    <path
+                      d="M-31 98L-22 54L-9 42L-23 12L-20 -12L-3 4L19 -12L16 18L9 40L26 55L30 109Z"
+                      fill="#2b1929"
+                      stroke="#b57865"
+                      strokeWidth="4"
+                    />
+                    <path
+                      d="M-16 13L4 23L0 32L-14 24ZM7 21L14 15L12 24L6 30Z"
+                      fill="#fed58a"
+                      stroke="none"
+                    />
+                    <path d="M-29 62L-23 23L-14 33L-22 52L-18 139" stroke="#bd8051" strokeWidth="4" />
+                  </g>
+                ))}
+              </g>
+            </g>
+          )}
+          <Sentry tier={3} />
+        </>
+      )
   }
   // Keep fixed-floor encounters and the original title illustration available.
   const tier = ((floor - 1) % 3) + 1
@@ -834,14 +889,21 @@ function Bestiary({ id, phase2, floor }: MonsterProps) {
   return <Sentry tier={tier} />
 }
 
-function Dial({ at }: { at: string }) {
+function Dial({ at, reverse }: { at: string; reverse?: boolean }) {
   return (
     <g transform={at}>
       {p(G, 'M-11-26L-10-36L7-36L10-26L29-9L27 12L9 28L-15 25L-30 9L-28-13Z', 4)}
       {p(H, 'M-26-10L-11-24L8-24L24-9L10-16L-18-6L-21 12Z')}
       <circle r="21" fill={D} strokeWidth="3" />
       {cut('M0-17L0-14M0 14L0 17M-17 0L-14 0M14 0L17 0', 2.7, H)}
-      {cut('M-9-11L0 0L9-3', 3.8, L)}
+      {reverse ? (
+        <g className="new-form">
+          <circle r="23" stroke="#ffd86a" strokeWidth="3" fill="#412118" />
+          <g className="dial-hand">{cut('M-6 -8L0 0L0-21', 4.2, '#fff1b9')}</g>
+        </g>
+      ) : (
+        cut('M-9-11L0 0L9-3', 3.8, L)
+      )}
       <Stud x={0} y={0} size={0.86} />
     </g>
   )

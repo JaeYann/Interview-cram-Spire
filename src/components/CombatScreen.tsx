@@ -8,6 +8,7 @@ import { Tools } from './TitleScreen'
 import { QuestionPanel } from './QuestionPanel'
 import { HandBar } from './HandBar'
 import { getFloor, getIntent, getStatuses } from '../engine/combat'
+import { bossCue } from './bossCue'
 import { VfxLayer, useVitals } from './VfxLayer'
 import { enemies, enemyPool, type IntentKind } from '../data/enemies'
 import { useState, type CSSProperties, type ComponentProps } from 'react'
@@ -287,6 +288,7 @@ function Fighters({ s, me }: { s: GameState; me: ReturnType<typeof useVitals> })
 }
 export function CombatScreen({ s, resolving }: { s: GameState; resolving: boolean }) {
   const me = useVitals(s, 'player')
+  const boss = bossCue(s)
   const [thawed, setThawed] = useState(-1)
   const blows = s.events.filter((e) => e.fx === 'multi_attack' && e.kind === 'damage').length
   const foeAttack = s.events.find((e) => e.target === 'player' && e.kind === 'damage')
@@ -300,6 +302,7 @@ export function CombatScreen({ s, resolving }: { s: GameState; resolving: boolea
       }}
       className={[
         'world combat',
+        boss?.className ?? '',
         hit,
         foeAttack?.fx === 'ultimate' && thawed !== s.eventId ? 'time-frozen' : '',
         foeAttack ? 'suffer-' + foeAttack.fx : '',
@@ -316,6 +319,7 @@ export function CombatScreen({ s, resolving }: { s: GameState; resolving: boolea
       <VfxLayer
         key={s.eventId}
         events={s.events}
+        boss={boss}
         charge={s.phase === 'combat' && getIntent(s).kind === 'charge'}
         thorns={s.thorns > 0}
       />

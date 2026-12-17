@@ -1,5 +1,6 @@
 // Run with npm run pixelfx -- <path to a patch-gg/pixelfx checkout> [contact.png].
 // Only needed for art changes. All of the rendered strips ship with the game.
+import { bossStrips, includeBody } from './boss-strips.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { resolve, join, dirname } from 'node:path'
@@ -23,6 +24,7 @@ const moss = ramp('1d3529 31523c 487357 6c996c 99c580 c2e294 e9f9b0 ffffe5')
 const range = (frames, from = 0, step = 1) => Array.from({ length: frames }, (_, i) => from + step * i)
 // Each index is a frame in the original simulation. Hold the contact pose, then
 // skip progressively more frames as the stroke cools and particles settle.
+const bosses = bossStrips({ gold, blue, fire, ramp, range })
 const recipes = {
   torch: [
     'fire/torch',
@@ -129,15 +131,17 @@ const recipes = {
     { palette: ramp('24130d 4e2816 633719 985325 b67932 d6984f e2bb7a ffe6ad'), glow: gold.slice(1, 5) },
   ],
   charge: ['arcane/spell-charge', [0, 0, 120, 86], range(24, 0, 2), { palette: fire }],
+  ...bosses,
 }
 const contact = process.argv[3]
-  ? canvas(1030, 128 * Object.keys(recipes).length, [36, 27, 21, 255])
+  ? canvas(1030, 128 * Object.keys(process.env.BOSS_ONLY ? bosses : recipes).length, [36, 27, 21, 255])
   : null
 let imports = '',
   manifest = '',
   row = 0
 for (const [name, [id, [x, y, w, h], frames, options]] of Object.entries(recipes)) {
   const fx = await loadEffect(id)
+  if (name in bosses && options.actor) includeBody(fx, name)
   const r = renderFrames(fx, { actor: false, bg: 'none', fps: 30, options: { ...options, light: 0 } })
   const width = w * frames.length
   if (x + w > r.w || y + h > r.h || width > 4096) throw Error('Invalid frame dimensions for ' + name)
@@ -170,7 +174,7 @@ for (const [name, [id, [x, y, w, h], frames, options]] of Object.entries(recipes
     if (contact) samples.push(tile)
   }
   if (!drawn) throw Error('Empty strip: ' + id)
-  if (contact) {
+  if (contact && (!process.env.BOSS_ONLY || name in bosses)) {
     const zoom = Math.min(154 / w, 112 / h)
     const cw = Math.round(w * zoom),
       ch = Math.round(h * zoom)

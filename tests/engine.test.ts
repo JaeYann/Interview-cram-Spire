@@ -129,7 +129,7 @@ describe('回合、出题与牌堆', () => {
 
   it.each([2, 5, 8, 11])('第 %i 层优先主追问链，连对穿甲无视护盾', floor => {
     let s = atFloor(floor)
-    const prefix = floors[floor - 1].domain + '_'
+    const prefix = 'hm23_' + floors[floor - 1].domain + '_'
     expect(s.question.id).toBe(prefix + '009')
     expect(next(wrong(s)).isFollowUp).toBe(false)
     s = next(right(s))

@@ -63,7 +63,7 @@ function pool(s: GameState, domain: Domain, level: Difficulty): Question[] {
 
   if (level === 2) {
     // 每个模块以 009 开始主追问链，次链由 followUpId 自动识别。
-    const primary = matching.find((q) => q.id === domain + '_009' && q.followUpId)
+    const primary = matching.find((q) => q.id === 'hm23_' + domain + '_009' && q.followUpId)
     if (primary) return [primary]
     const roots = matching.filter((q) => q.followUpId && !chainTargets.has(q.id))
     if (roots.length) return roots

@@ -1,3 +1,5 @@
+import { courseUrl, courseName } from './data/course'
+import { bossHold } from './components/bossCue'
 import { sequence } from './components/VfxLayer'
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
@@ -48,6 +50,13 @@ function OverlayView() {
             <h2>
               <Art id="book" /> 登塔手册
             </h2>
+            <p>
+              经典题库按 B 站{' '}
+              <a className="course-link" target="_blank" href={courseUrl} rel="noopener noreferrer">
+                {courseName}
+              </a>{' '}
+              的四个篇章考点改编。答题后可从卷轴和错题本回看对应分集。
+            </p>
             <p>
               穿过四个区域，击败第 12 层的 AQS 队列统帅。心态降至 0
               时本局结束。擅长领域决定「引导话题」换来的题目，普通试炼从 Redis
@@ -291,9 +300,10 @@ export default function App() {
   const [finished, setFinished] = useState<GameState | null>(null)
   const impacts =
     run && run.phase !== 'combat' ? sequence(run.events).filter((c) => c.event.kind === 'damage') : []
-  const delay = impacts.length
-    ? Math.max(...impacts.map((c) => c.delay)) + (run?.feedback ? 160 : 390)
-    : 0
+  const delay = Math.max(
+    run && run.phase !== 'combat' ? bossHold(run) : 0,
+    impacts.length ? Math.max(...impacts.map((c) => c.delay)) + (run?.feedback ? 160 : 390) : 0,
+  )
   const resolving =
     !!run &&
     delay > 0 &&
@@ -312,6 +322,7 @@ export default function App() {
     function onKey(e: KeyboardEvent) {
       const { run, overlay, send, show } = useGameStore.getState()
       if (e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || overlay) return
+      if (e.target instanceof HTMLAnchorElement && e.key === 'Enter') return
       if (run?.phase === 'combat' && /^[1-4]$/.test(e.key)) {
         e.preventDefault()
         send({ type: 'answer', index: Number(e.key) - 1 })

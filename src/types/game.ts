@@ -10,6 +10,7 @@ export interface Adventure {
 }
 
 export interface Question {
+  coursePart?: number;        // 黑马 2023 面试专题的 B 站分集
   resumeTags?: string[];
   id: string;                 // 如 "redis_001"
   domain: Domain;

@@ -1,6 +1,8 @@
 import { useLayoutEffect, useState, type CSSProperties } from 'react'
 import type { BattleEvent, GameState } from '../engine/types'
 import { PixelStrip, Sprite } from './PixelStrip'
+import type { BossCue } from './bossCue'
+import { BossEffects, BossHit, replacesGraphic } from './BossEffects'
 import { Art } from './Art'
 
 // A replay never applies game damage. It only exposes successive snapshots from the pure engine.
@@ -295,12 +297,14 @@ interface VfxProps {
   events: BattleEvent[]
   charge?: boolean
   thorns?: boolean
+  boss?: BossCue
 }
 
-export function VfxLayer({ events: fx, charge = false, thorns = false }: VfxProps) {
+export function VfxLayer({ events: fx, charge = false, thorns = false, boss }: VfxProps) {
   return (
     <div className="vfx" aria-hidden="true">
-      {charge && (
+      {boss && <BossEffects cue={boss} />}
+      {charge && boss?.kind !== 'death' && (
         <div className="point enemy charge-circle">
           <Sprite name="charge" anchor={[59, 58]} at={[0.5, 0.59]} span={1.25} duration={1600} loop />
           <Runes />
@@ -334,6 +338,7 @@ export function VfxLayer({ events: fx, charge = false, thorns = false }: VfxProp
         </div>
       )}
       {sequence(fx).map(({ event, delay, index }) => {
+        if (event.fx === 'phase') return null
         const prev = fx.slice(0, index).filter((e) => e.target === event.target).length
         return (
           <div
@@ -353,7 +358,15 @@ export function VfxLayer({ events: fx, charge = false, thorns = false }: VfxProp
               '--pop-y': (prev % 3) * 19 + '%',
             })}
           >
-            <Graphic event={event} index={index} delay={delay} />
+            {boss && replacesGraphic(boss, event) ? (
+              <BossHit
+                id={boss.id}
+                i={fx.slice(0, index).filter((e) => e.fx === event.fx).length}
+                delay={delay}
+              />
+            ) : (
+              <Graphic event={event} index={index} delay={delay} />
+            )}
             {event.blocked > 0 && (
               <Sprite name="parry" anchor={[100, 66]} span={1.48} delay={delay} duration={410} />
             )}
