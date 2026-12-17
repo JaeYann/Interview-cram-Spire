@@ -1,0 +1,212 @@
+dialog.paper-dialog {
+  width: min(94vw, 800px);
+  max-height: 91dvh;
+  margin: auto;
+  padding: 0;
+  background: var(--grain), radial-gradient(ellipse, #eadabb 32%, #dfc397 80%, #c69d62);
+  background-blend-mode: multiply, normal;
+  color: var(--ink);
+  border: 3px solid #170f09;
+  box-shadow:
+    0 0 0 3px var(--brass),
+    0 0 0 6px #0c0806,
+    inset 0 0 0 3px #8b612f,
+    inset 0 0 0 7px #dcb775,
+    inset 0 0 0 8px #916033;
+  scrollbar-color: #8e673b #d6bb8c;
+}
+.paper-dialog::backdrop {
+  background: #0a0603c2;
+}
+.dialog-inner {
+  padding: 32px;
+  position: relative;
+}
+.close {
+  position: absolute;
+  right: 17px;
+  top: 17px;
+  color: #4d2d18;
+  padding: 4px;
+  z-index: 2;
+}
+.close:hover {
+  color: #9d2718;
+}
+.dialog-inner > h2,
+.dialog-inner > div > h2 {
+  font-size: 27px;
+  text-align: center;
+  margin-bottom: 1rem;
+  font-weight: 900;
+  color: #442516;
+}
+.manual p {
+  margin-bottom: 0.56em;
+  line-height: 1.7;
+}
+.manual h3 {
+  color: #8c2626;
+  border-bottom: 1px solid #af8653;
+  font-size: 19px;
+  margin: 1em 0 0.4em;
+}
+.manual b,
+.manual strong {
+  color: #71260e;
+}
+dialog.leave {
+  width: min(94vw, 520px);
+}
+.item {
+  padding: 14px 6px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border-bottom: 1px solid #a67d41;
+}
+.item b {
+  min-width: 140px;
+  color: #772c16;
+}
+.after:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #0d0804aa;
+}
+.settlement {
+  min-height: calc(100dvh - var(--bar));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 2.3vh;
+  text-shadow: 1px 2px 1px #0d0803;
+}
+.settlement h1 {
+  font-size: clamp(37px, 6.5vh, 78px);
+  letter-spacing: 0.1em;
+  color: #ffe3a4;
+  line-height: 1.35;
+  text-shadow:
+    0 3px #854617,
+    0 6px #110c08;
+}
+.settlement > .flourish {
+  width: min(82vw, 600px);
+  font: 900 clamp(16px, 2.45vh, 30px) / 1.6 var(--serif);
+  letter-spacing: 0.1em;
+}
+.actions,
+.rewards,
+.removable,
+.stats {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 2.2vh 0;
+}
+.removable {
+  width: min(90vw, 800px);
+  max-height: 39vh;
+  overflow: auto;
+  padding: 10px;
+}
+.stats {
+  gap: 4vw;
+  color: #f2d6a5;
+  margin: 4vh auto;
+}
+.stats b {
+  display: block;
+  font-size: clamp(26px, 4.3vh, 54px);
+  margin-bottom: 13px;
+}
+.rewards {
+  gap: 3vw;
+  margin: 2.3vh 0;
+}
+.reward {
+  width: min(25vw, 29vh);
+  height: min(39vh, 35vw);
+  transition: transform 0.2s;
+}
+.reward:hover {
+  transform: translateY(-10px) scale(1.04);
+  filter: brightness(1.1);
+}
+.reward .card-face {
+  font-size: clamp(15px, 2vh, 23px);
+}
+.relic-reward {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: #ffe3b3;
+  background: var(--timber);
+  background-blend-mode: soft-light, normal, normal;
+  border: 3px solid #171008;
+  outline: 2px solid #d5ab63;
+  box-shadow:
+    inset 0 0 0 2px #815b2d,
+    inset 0 0 0 4px #2c1608,
+    inset 0 0 0 5px #bc8c41,
+    0 4px 2px #100804;
+  padding: 6%;
+  font-size: clamp(14px, 2vh, 24px);
+}
+.relic-reward div {
+  background: radial-gradient(#6f4726, #25180e);
+  border: 3px ridge #d2a451;
+  border-radius: 50%;
+  margin-bottom: 0.8em;
+  display: grid;
+  place-items: center;
+  width: 55%;
+  aspect-ratio: 1;
+}
+.relic-reward svg {
+  width: 75%;
+  height: 75%;
+}
+.relic-reward small {
+  color: #d8b978;
+}
+.relic-reward h3 {
+  font-size: 1.22em;
+  color: #ffd68e;
+  margin-bottom: 0.45em;
+}
+@media (max-width: 850px) {
+  .dialog-inner {
+    padding: 25px 18px;
+  }
+  .item {
+    flex-wrap: wrap;
+  }
+  .world.after {
+    overflow: auto;
+  }
+  .rewards {
+    flex-direction: column;
+    gap: 22px;
+  }
+  .reward {
+    width: 202px;
+    height: 286px;
+  }
+  .settlement {
+    padding: 4vh 10px;
+  }
+  .settlement .flourish {
+    white-space: normal;
+  }
+}

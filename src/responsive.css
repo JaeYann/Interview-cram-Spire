@@ -1,0 +1,622 @@
+/* Keep focus scrolling from moving the whole scene when a tilted card meets a viewport edge. */
+.world.combat,
+.world.title-screen {
+  overflow: clip;
+}
+.slot {
+  bottom: 1.64vh;
+}
+.combat {
+  --ch: min(30.36vh, 345px);
+}
+.writing h2 {
+  text-wrap: pretty;
+}
+.card-text {
+  line-height: 1.31;
+}
+.card-text {
+  overflow-wrap: anywhere;
+}
+.top-bar .route span {
+  font-family: Georgia, 'Segoe UI Symbol', serif;
+}
+.timer {
+  margin-left: auto;
+}
+@media (min-width: 981px) and (max-aspect-ratio: 3/2) {
+  .combat {
+    --paper-w: 59vw;
+    --cw: 14.2vw;
+    --ch: min(29vh, 20.9vw);
+  }
+  .card-face {
+    font-size: min(1.2vw, 1.77vh);
+  }
+  .under h3 {
+    font-size: 1.55vw;
+  }
+  .under p,
+  .env {
+    font-size: 1.24vw;
+  }
+  .intent {
+    font-size: 1.45vw;
+  }
+  .intent .num {
+    font-size: 3vw;
+  }
+  .route span {
+    font-size: 1.34vw;
+  }
+  .route .boss {
+    font-size: 1.68vw;
+  }
+  .top-bar {
+    gap: 0.65vw;
+    font-size: 14px;
+  }
+  .top-bar .num {
+    font-size: 19px;
+  }
+  .top-bar .place {
+    display: none;
+  }
+  .orb {
+    left: 9.5%;
+  }
+  .slot {
+    bottom: 2.3vh;
+  }
+  .insight .royal {
+    padding: 0.5em 0.8em;
+  }
+}
+@media (min-width: 981px) and (max-height: 680px) {
+  .world.combat {
+    height: 688px;
+    --ch: 201px;
+    --cw: 150px;
+    --paper-w: min(59vw, 698px);
+  }
+  .option {
+    min-height: 40px;
+  }
+  .player .figure,
+  .foe .figure {
+    min-height: 170px;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  .title-screen .architecture {
+    transform: scale(1, 0.705);
+  }
+  .title-screen .flagstones {
+    transform: translateY(478px);
+  }
+  .title-screen .title-menu {
+    inset: var(--bar) 0 0;
+    padding: 1vh 0 4vh;
+  }
+  .title-screen .title-logo h1 {
+    font-size: min(14vw, 9.25vh);
+  }
+  .title-screen .domain-choice {
+    margin-top: 28vh;
+  }
+  .title-screen .domain-choice p {
+    margin-top: 0.75vh;
+  }
+  .title-screen .crests {
+    margin-top: 1.45vh;
+  }
+  .title-screen .title-actor {
+    bottom: 45%;
+  }
+  .title-screen .title-hero {
+    width: min(37vw, 22vh);
+  }
+  .title-screen .title-beast {
+    width: min(43vw, 26vh);
+  }
+}
+@media (max-width: 980px), (max-aspect-ratio: 6/5) {
+  .combat {
+    min-height: 815px;
+    --floor: 27%;
+    --bar: 48px;
+    --paper-w: min(90vw, 720px);
+    --ch: min(21.8vh, 25vw, 234px);
+    --cw: min(16.8vw, 16.5vh, 174px);
+  }
+  .combat .architecture {
+    transform: scale(1, 0.34);
+  }
+  .combat .flagstones {
+    transform: translateY(234px) scale(1, 1.55);
+  }
+  .top-bar {
+    gap: 1vw;
+    padding: 0 2vw;
+    font-size: 14px;
+  }
+  .top-bar .num {
+    font-size: 18px;
+  }
+  .top-bar .route,
+  .top-bar .place,
+  .top-bar .tools span {
+    display: none;
+  }
+  .top-bar svg {
+    max-width: 24px;
+  }
+  .top-bar .tools button {
+    padding: 0 0.9vw;
+  }
+  .top-bar .medals {
+    width: 40vw;
+    top: 100%;
+    left: 2vw;
+  }
+  .medals button {
+    height: 29px;
+  }
+  .actor {
+    width: 43%;
+    bottom: calc(100% - var(--floor));
+  }
+  .player {
+    left: 3%;
+  }
+  .foe {
+    right: 3%;
+  }
+  .player .figure,
+  .foe .figure {
+    height: max(13vh, 105px);
+  }
+  .player .figure:before,
+  .foe .figure:before {
+    inset: 93% 22% -5%;
+  }
+  .intent {
+    font-size: 14px;
+    margin-bottom: 0.25vh;
+  }
+  .intent svg {
+    height: 30px;
+  }
+  .intent .num {
+    font-size: 25px;
+  }
+  .hp {
+    top: calc(100% + 4px);
+    height: 17px;
+    width: min(60%, 210px);
+  }
+  .hp > .num {
+    font-size: 16px;
+  }
+  .block-icon svg {
+    width: 32px;
+  }
+  .under {
+    top: calc(100% + 29px);
+    width: 100%;
+    max-width: 100%;
+  }
+  .under h3 {
+    font-size: 15px;
+  }
+  .under > p,
+  .under .journal p:first-child:not(:only-child) {
+    display: none;
+  }
+  .under .journal p,
+  .under .env {
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.2;
+  }
+  .buffs {
+    position: absolute;
+    bottom: 12%;
+    left: 65%;
+    font-size: 12px;
+    max-width: 40%;
+  }
+  .question-scroll {
+    top: calc(var(--floor) + 75px);
+    bottom: calc(var(--ch) + 14px);
+  }
+  .writing {
+    inset: 7% 8%;
+  }
+  .writing,
+  .has-code .writing,
+  .feedback .writing {
+    gap: 7px;
+  }
+  .option,
+  .has-code .option,
+  .feedback .option {
+    min-height: 35px;
+    font-size: clamp(14px, 2.05vw, 19px);
+  }
+  .writing h2,
+  .feedback h2,
+  .has-code h2 {
+    font-size: clamp(16px, 2.35vw, 22px);
+    line-height: 1.33;
+  }
+  .qhead,
+  .insight {
+    font-size: 14px;
+  }
+  .options {
+    gap: 7px;
+  }
+  .orb {
+    left: 3.5%;
+    width: 8.7vw;
+    bottom: calc(var(--ch) * 0.6);
+  }
+  .orb .num {
+    font-size: 3.3vw;
+  }
+  .orb > span {
+    font-size: 12px;
+  }
+  .pile {
+    width: 13vw;
+    bottom: 1.9vh;
+  }
+  .backs {
+    width: 6vw;
+  }
+  .backs svg {
+    max-width: 65%;
+  }
+  .backs b {
+    font-size: 15px;
+  }
+  .pile.draw {
+    left: 1.6%;
+  }
+  .pile.discard {
+    right: 1.6%;
+  }
+  .slot {
+    bottom: 1.4vh;
+  }
+  .card-face {
+    font-size: clamp(12px, 1.57vw, 16px);
+  }
+  .card-text {
+    font-size: 0.95em;
+    padding: 4% 2% 0;
+    line-height: 1.24;
+  }
+  .hand-area .card-name {
+    font-size: 1em;
+  }
+  .cost {
+    font-size: 1.53em;
+  }
+  .flying {
+    z-index: 40;
+  }
+}
+@media (max-width: 600px) {
+  .world.combat {
+    height: auto;
+    min-height: 100dvh;
+    --floor: 179px;
+    --bar: 43px;
+    --cw: clamp(99px, 24vw, 130px);
+    --ch: calc(var(--cw) * 1.51);
+    --paper-w: 100%;
+    overflow: clip;
+    display: flex;
+    flex-direction: column;
+  }
+  .combat .dungeon {
+    height: 740px;
+  }
+  .combat .architecture {
+    transform: scale(1, 0.31);
+  }
+  .combat .flagstones {
+    transform: translateY(210px) scale(1, 1.6);
+  }
+  .combat .battleground {
+    position: relative;
+    inset: auto;
+    flex: 1;
+  }
+  .top-bar {
+    gap: 0.3vw;
+    padding: 0 1.5vw;
+    font-size: 12px;
+  }
+  .top-bar .identity {
+    font-size: 0;
+    gap: 0;
+  }
+  .top-bar .identity button {
+    margin: 0;
+    padding: 3px;
+  }
+  .top-bar svg {
+    max-width: 18px;
+  }
+  .top-bar .num {
+    font-size: 15px;
+  }
+  .top-bar > div {
+    gap: 2px;
+  }
+  .top-bar .tools button {
+    padding: 0 1.3vw;
+  }
+  .top-bar .medals {
+    gap: 1px;
+    width: 50%;
+  }
+  .medals button {
+    height: 24px;
+  }
+  .player .figure,
+  .foe .figure {
+    height: 94px;
+  }
+  .actor {
+    bottom: calc(100% - var(--floor) + var(--bar));
+    width: 48%;
+  }
+  .player {
+    left: 1%;
+  }
+  .foe {
+    right: 1%;
+  }
+  .intent {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .intent svg {
+    height: 25px;
+  }
+  .intent .num {
+    font-size: 20px;
+  }
+  .hp {
+    width: 63%;
+  }
+  .hp > .num {
+    font-size: 15px;
+  }
+  .under h3 {
+    font-size: 13px;
+    white-space: nowrap;
+    margin-bottom: 2px;
+  }
+  .under .journal p,
+  .under .env {
+    font-size: 12px;
+  }
+  .question-scroll {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    margin: calc(var(--floor) - var(--bar) + 73px) auto 8px;
+    left: auto;
+    transform: none;
+  }
+  .writing {
+    position: relative;
+    inset: auto;
+    padding: 27px 7.3% 30px;
+    min-height: calc(100dvh - var(--floor) - 160px - var(--ch));
+  }
+  .writing h2,
+  .has-code h2,
+  .feedback h2 {
+    font-size: 16px;
+  }
+  .qhead {
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .option,
+  .has-code .option,
+  .feedback .option {
+    padding: 0.43em 0.6em;
+    min-height: 39px;
+    gap: 0.5em;
+    font-size: 14px;
+  }
+  .letter {
+    min-width: 1.6em;
+    padding-right: 0.42em;
+  }
+  .inscription {
+    font-size: 12px;
+    padding: 0.42em;
+  }
+  .insight p {
+    padding: 0;
+  }
+  .insight .royal {
+    position: static;
+    display: block;
+    margin: 8px auto;
+  }
+  .timer > span {
+    min-width: 22px;
+  }
+  .difficulty {
+    font-size: 12px;
+  }
+  .combat .hand-area {
+    position: relative;
+    height: calc(var(--ch) + 83px);
+    flex-shrink: 0;
+  }
+  .fan {
+    bottom: 58px;
+  }
+  .slot {
+    left: calc((var(--x) * 0.81 - 0.5) * var(--cw));
+    bottom: 1vh;
+  }
+  .card-name {
+    letter-spacing: -0.06em;
+  }
+  .card-face {
+    border-width: 2px;
+    font-size: 11px;
+    padding: 4% 4.1% 4%;
+  }
+  .card-text {
+    font-size: 10px;
+  }
+  .raised .play-card {
+    transform: translateY(-20%) scale(1.18);
+  }
+  .orb {
+    bottom: 7px;
+    left: calc(50% - 28px);
+    width: 56px;
+  }
+  .orb .num {
+    font-size: 21px;
+  }
+  .orb > span {
+    left: 116%;
+    top: 30%;
+    white-space: nowrap;
+  }
+  .pile {
+    bottom: 10px;
+    width: 29vw;
+    gap: 12px;
+    flex-direction: row;
+    font-size: 12px;
+  }
+  .backs {
+    width: 30px;
+  }
+  .pile.draw {
+    left: 6vw;
+  }
+  .pile.discard {
+    right: 5vw;
+    flex-direction: row-reverse;
+  }
+  .backs b {
+    font-size: 13px;
+  }
+  .after .settlement {
+    min-height: calc(100dvh - 43px);
+  }
+}
+@media (max-width: 370px) {
+  .slot {
+    left: calc((var(--x) * 0.69 - 0.5) * var(--cw));
+  }
+}
+@media (max-width: 420px) {
+  .card-name {
+    font-size: 0.94em !important;
+  }
+  .pile {
+    min-width: 87px;
+  }
+  .slot.raised:first-child .play-card {
+    translate: 12px;
+  }
+  .slot.raised:last-child .play-card {
+    translate: -12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .float-hit {
+    animation: none;
+    opacity: 0;
+  }
+}
+.card-name.long {
+  font-size: 0.91em;
+  padding-left: 1.1em;
+}
+@media (min-width: 601px) and (max-width: 980px), (min-width: 601px) and (max-aspect-ratio: 6/5) {
+  .combat {
+    --floor: clamp(212px, 27vh, 360px);
+  }
+  .world.combat {
+    min-height: max(100dvh, 815px);
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .top-bar {
+    flex: none;
+  }
+  .combat .battleground {
+    position: relative;
+    flex: 1;
+  }
+  .combat .hand-area {
+    position: relative;
+    height: calc(var(--ch) + 18px);
+  }
+  .combat .actor {
+    bottom: calc(100% - var(--floor) + var(--bar));
+  }
+  .combat .question-scroll {
+    top: auto;
+    bottom: auto;
+    left: auto;
+    position: relative;
+    transform: none;
+    margin: calc(var(--floor) - var(--bar) + 76px) auto 0;
+  }
+  .combat .writing {
+    position: relative;
+    inset: auto;
+    padding: 26px 7.8%;
+    min-height: calc(100dvh - var(--floor) - var(--ch) - 95px);
+  }
+  .has-code .writing,
+  .feedback .writing {
+    gap: 5px;
+  }
+  .has-code .option,
+  .feedback .option {
+    min-height: 31px;
+  }
+  .combat .orb > span {
+    display: none;
+  }
+  .hand-area .card-name.long {
+    font-size: 0.81em;
+  }
+}
+@media (max-width: 600px) {
+  .hand-area .card-name.long {
+    font-size: 0.76em !important;
+  }
+  .hand-area .card-text {
+    line-height: 1.2;
+    padding-inline: 1px;
+  }
+  .hand-area .card-face {
+    padding-inline: 4%;
+  }
+  .hand-area .cost {
+    font-size: 1.4em;
+  }
+}
