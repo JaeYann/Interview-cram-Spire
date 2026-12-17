@@ -1,6 +1,6 @@
 # 八股尖塔 · Bagu Spire
 
-纯前端的 Java 后端面试卡牌游戏。玩家扮演带着符文书的求职者，在 12 层地牢里挑战 Redis、MySQL、JVM 和 JUC。美术由项目内的 SVG 和 CSS 直接绘制，中文与拉丁文字体已内嵌，普通试炼与简历离线试炼均可断网游玩。
+纯前端的 Java 后端面试卡牌游戏。玩家扮演带着符文书的求职者，在 12 层地牢里挑战 Redis、MySQL、JVM 和 JUC。角色和卡牌以 SVG 绘制，战斗特效使用 PixelFX 透明帧图配合 SVG 和 CSS，中文与拉丁文字体已内嵌，普通试炼与简历离线试炼均可断网游玩。
 
 ## 运行
 
@@ -18,6 +18,22 @@ npm run build
 ```
 
 技术栈为 Vite、React 18、严格模式 TypeScript、Tailwind CSS、Zustand。构建时将资源内联为一个可独立打开的 HTML 文件。
+
+## 招式图鉴与 PixelFX
+
+从首页右上角的剑形按钮进入「招式图鉴」。点击铜章或用左右方向键切招，支持原速重播和 0.35 倍慢放，按 Esc 返回大厅。14 招使用独立的模拟对局生成战报，复用实战特效层，不写入战绩或错题。开启系统「减少动态效果」后保留招式说明，关闭像素特效及震屏。
+
+项目已安装 [PixelFX](https://github.com/patch-gg/pixelfx) 的 [Codex 技能](.agents/skills/pixelfx/SKILL.md)。18 组效果已在本地重新配色、裁切并选帧，输出到 `src/pixelfx/`。角色身高决定画面缩放，`src/components/PixelStrip.tsx` 负责逐帧播放，`VfxLayer.tsx` 负责落点和时间。运行和构建游戏不访问 GitHub，也无须安装上游库。
+
+仅在调整美术时才需准备指定版本的上游仓库。修改 `tools/render-pixelfx.mjs` 中的配色、帧序或裁切框后，执行最后一行即可重新生成帧图和预览表。
+
+```sh
+git clone https://github.com/patch-gg/pixelfx.git ../pixelfx
+git -C ../pixelfx checkout 5294518ce7c72e48b6100a744596e0acf57f2826
+npm run pixelfx -- ../pixelfx ../contact.png
+```
+
+PixelFX © 2026 Patch、Hugo Duprez。详见 [MIT 许可](docs/PixelFX-LICENSE.txt) 和 [上游声明](docs/PixelFX-NOTICE.md)。游戏未使用上游画廊的字体。
 
 ## 两份契约
 

@@ -6,10 +6,17 @@ import { Art, Flourish, Sigil } from './Art'
 import { Hero } from './Hero'
 import { Monster } from './Monster'
 import { Dungeon } from './Dungeon'
-export function Tools({ game = false }: { game?: boolean }) {
+import { MoveBook } from './MoveBook'
+export function Tools({ game = false, openMoves }: { game?: boolean; openMoves?: () => void }) {
   const { show, sound, mute } = useGameStore()
   return (
     <div className="tools">
+      {openMoves && (
+        <button onClick={openMoves} aria-label="招式图鉴" title="招式图鉴">
+          <Art id="sword" size={27} />
+          <span>招式图鉴</span>
+        </button>
+      )}
       <button onClick={() => show('book')} aria-label={game ? '本局错题本' : '错题本'}>
         <Art id="book" size={29} />
         <span>{game ? '本局错题' : '错题本'}</span>
@@ -48,7 +55,9 @@ function Contract({ resume, best, choose }: { resume?: boolean; best: number; ch
 }
 export function TitleScreen() {
   const [classic, setClassic] = useState(false)
+  const [moves, setMoves] = useState(false)
   const { best, resumeBest, preferred, pick, start, forge } = useGameStore()
+  if (moves) return <MoveBook close={() => setMoves(false)} />
   return (
     <main className={'world title-screen ' + (classic ? 'choosing' : 'contracts-open')}>
       <Dungeon />
@@ -57,7 +66,7 @@ export function TitleScreen() {
           <Art id="crown" size={32} />
           最佳战绩 <b className="num">{Math.max(best, resumeBest)}</b> / 12 层
         </div>
-        <Tools />
+        <Tools openMoves={() => setMoves(true)} />
       </header>
       <div className="title-actor title-hero">
         <Hero />

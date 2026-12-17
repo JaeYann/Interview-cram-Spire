@@ -313,7 +313,12 @@ export function CombatScreen({ s, resolving }: { s: GameState; resolving: boolea
         <QuestionPanel s={s} resolving={resolving} />
       </div>
       <HandBar s={s} />
-      <VfxLayer s={s} key={s.eventId} />
+      <VfxLayer
+        key={s.eventId}
+        events={s.events}
+        charge={s.phase === 'combat' && getIntent(s).kind === 'charge'}
+        thorns={s.thorns > 0}
+      />
     </main>
   )
 }

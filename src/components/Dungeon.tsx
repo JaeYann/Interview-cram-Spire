@@ -1,4 +1,26 @@
 import { memo } from 'react'
+import { PixelStrip } from './PixelStrip'
+
+// Keep each flame outside the shared SVG definition so the four fires flicker independently.
+function Torch({ transform, offset }: { transform: string; offset: number }) {
+  return (
+    <g transform={transform}>
+      <use href="#torch" />
+      <g opacity=".86">
+        <PixelStrip
+          name="torch"
+          x={-90}
+          y={-266}
+          width={184}
+          height={264}
+          duration={2000}
+          delay={offset}
+          loop
+        />
+      </g>
+    </g>
+  )
+}
 
 function masonry() {
   let seed = 17
@@ -235,8 +257,6 @@ export const Dungeon = memo(function Dungeon({ battle = false }: { battle?: bool
             <use href="#iron-chain" transform="translate(57 169) rotate(-9) scale(1.18)" />
             <use href="#d-banner" transform="translate(392 -10) scale(1.11)" />
             <ellipse cx="220" cy="516" rx="322" ry="396" fill="url(#firelight)" opacity=".86" />
-            <use href="#torch" transform="translate(73 340) scale(.96)" />
-            <use href="#torch" transform="translate(452 351) scale(.72)" />
           </g>
         </defs>
         <rect width="1600" height="900" fill="url(#fall)" />
@@ -255,8 +275,13 @@ export const Dungeon = memo(function Dungeon({ battle = false }: { battle?: bool
             fill="none"
           />
           <ellipse cx="803" cy="466" rx="700" ry="359" fill="url(#firelight)" opacity=".36" />
-          <use href="#wing" />
-          <use href="#wing" transform="translate(1600) scale(-1 1)" />
+          {[false, true].map((mirrored) => (
+            <g key={String(mirrored)} transform={mirrored ? 'translate(1600) scale(-1 1)' : undefined}>
+              <use href="#wing" />
+              <Torch transform="translate(73 340) scale(.96)" offset={mirrored ? -1170 : -240} />
+              <Torch transform="translate(452 351) scale(.72)" offset={mirrored ? -1740 : -710} />
+            </g>
+          ))}
           <path
             d="M0 692V619L22 608 57 627 89 626 133 657 202 679 259 672 339 683 516 658 567 672 596 679 762 667 982 679 1099 655 1136 660 1177 644 1207 660 1408 674 1484 648 1562 639 1600 599V692Z"
             fill="#110e0a"
@@ -272,7 +297,7 @@ export const Dungeon = memo(function Dungeon({ battle = false }: { battle?: bool
       </svg>
       <div className="grain" />
       <div className="vignette" />
-      {Array.from({ length: 30 }, (_, i) => (
+      {Array.from({ length: 18 }, (_, i) => (
         <i
           className="cinder"
           key={i}

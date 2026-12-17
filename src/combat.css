@@ -905,7 +905,8 @@
   15% {
     transform: translateX(calc(-0.16 * var(--dx, 5.5vw)));
   }
-  41% {
+  34%,
+  46% {
     transform: translateX(var(--dx, 5.5vw)) skew(-6deg);
   }
   78% {
