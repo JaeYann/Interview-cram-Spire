@@ -27,7 +27,7 @@ export const relics: Record<RelicId, RelicDef> = {
   },
   iced_americano: {
     id: 'iced_americano', name: '冰美式续命', domain: 'general',
-    description: '最大精力 +1。进入每个新楼层时失去 3 点心态。',
+    description: '最大精力 +1。每次进入战斗时失去 3 点心态。',
   },
   high_star_oss: {
     id: 'high_star_oss', name: '高星开源项目', domain: 'general',

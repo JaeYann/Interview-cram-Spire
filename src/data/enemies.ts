@@ -5,7 +5,7 @@ export const enemyIds = [
   'slime', 'reaper', 'bigkey', 'twins', 'disaster', 'redisson',
   'ghost', 'vampire', 'spider', 'mvcc', 'innodb',
   'gargoyle', 'leak', 'death', 'gc', 'fullgc',
-  'assassin', 'philosopher', 'foreman', 'trainer', 'aqs',
+  'assassin', 'philosopher', 'foreman', 'trainer', 'aqs', 'hr',
 ] as const
 export type EnemyId = typeof enemyIds[number]
 
@@ -229,18 +229,38 @@ export const enemies: Record<EnemyId, EnemyDef> = {
       { kind: 'heavy_attack', name: '独占唤醒' },
     ],
   },
+  hr: {
+    id:'hr',domain:'juc',tier:'boss',name:'HR 谈薪官',maxHp:145,baseAttack:17,
+    specialDesc:'答偏扣除 10 枚筹码。谈薪官会先压价、试探底线，再发出最后通牒。',
+    intents:[
+      {kind:'block',name:'预算封顶',block:10,power:12},
+      {kind:'multi_attack',name:'连环压价',power:6,strikes:3},
+      {kind:'debuff',name:'期限施压',vulnerable:2,power:9},
+      {kind:'heavy_attack',name:'最后通牒',power:18},
+    ],
+  },
 }
 
-type FloorRef = { floor: number; adventure?: Adventure }
+export type Encounter = { domain: Domain; tier:EnemyTier; title?:string; hr?:boolean }
+type FloorRef = { floor: number; adventure?: Adventure; encounter?:Encounter }
 const actByDomain = { redis: 1, mysql: 2, jvm: 3, juc: 4 } as const
 
-export function enemyPool({ floor, adventure }: FloorRef) {
+export function enemyPool({ floor, adventure, encounter }: FloorRef):EnemyId[] {
+  if(encounter?.hr)return ['hr']
+  if(encounter)return enemyIds.filter(id=>id!=='hr' && enemies[id].domain===encounter.domain && enemies[id].tier===encounter.tier)
   const base = floors[floor - 1]
   const domain = adventure?.domains[floor - 1] ?? base.domain
-  return enemyIds.filter(id => enemies[id].domain === domain && enemies[id].tier === base.tier)
+  return enemyIds.filter(id => id!=='hr' && enemies[id].domain === domain && enemies[id].tier === base.tier)
 }
 
 export function getFloor(s: FloorRef & { enemyId: EnemyId }): FloorConfig {
+  if (s.encounter) {
+    const {domain,tier,title,hr}=s.encounter
+    const enemy=enemies[s.enemyId]
+    const maxHp=hr && tier!=='boss' ? (tier==='elite'?90:55) : enemy.maxHp
+    return { floor:s.floor, act:actByDomain[domain], domain, tier, maxHp,
+      enemyName:title || enemy.name, enemyTitle:enemy.name, baseAttack:enemy.baseAttack, specialDesc:enemy.specialDesc }
+  }
   const base = floors[s.floor - 1]
   const domain = s.adventure?.domains[s.floor - 1] ?? base.domain
   const actual = enemies[s.enemyId]

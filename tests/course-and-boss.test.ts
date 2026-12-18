@@ -3,7 +3,7 @@ import { originalQuestions, questions } from '../src/data/questions'
 import { courseUrl } from '../src/data/course'
 import { entriesFor, markdown } from '../src/engine/notes'
 import { generateLocal } from '../src/engine/resumeGenerator'
-import { playCard, startRun, getFloor } from '../src/engine/combat'
+import { playCard, startBattle, getFloor } from '../src/engine/combat'
 import { bossCue, bossHold, deathDuration, deathStart } from '../src/components/bossCue'
 import { bossMoves, previewBoss } from '../src/components/MoveBook'
 import { syncEnemyPhase } from '../src/engine/intents'
@@ -21,7 +21,7 @@ describe('黑马 2023 经典题库', () => {
       expect(q.coursePart).toBeGreaterThanOrEqual(start)
       expect(q.coursePart).toBeLessThanOrEqual(end)
     }
-    expect(startRun('redis', [], 0, 42).question.coursePart).toBeDefined()
+    expect(startBattle('redis', [], 0, 42).question.coursePart).toBeDefined()
     expect(generateLocal('Redis 缓存穿透').questions.every((q) => !q.coursePart)).toBe(true)
   })
   it('旧错题按原题回显，新错题笔记带正确分集链接', () => {
@@ -63,7 +63,7 @@ describe('首领演出边界', () => {
   it('改排到第三层的简历模式 AQS 仍触发影阵，不能把一击致死当转场', () => {
     const adv = generateLocal('JUC 并发 线程池 AQS')
     adv.domains[2] = 'juc'
-    const s = startRun('juc', [], 0, 42, adv)
+    const s = startBattle('juc', [], 0, 42, adv)
     Object.assign(s, { enemyId: 'aqs', floor: 3, enemyHp: 85, events: [] })
     expect(getFloor(s).domain).toBe('juc')
     syncEnemyPhase(s)

@@ -45,7 +45,7 @@ export function resolveCorrect(s: GameState, feedback: Feedback, now: number) {
     multiplier *= 0.5
     effects.push('全表扫描 ×0.5')
   }
-  if (act === 'juc' && elapsed <= 10_000) {
+  if (s.stage !== 'hr_round' && act === 'juc' && elapsed <= 10_000) {
     multiplier *= 1.35
     critical = true
     effects.push('并发暴击 ×1.35')
@@ -93,7 +93,13 @@ export function resolveWrong(s: GameState, feedback: Feedback, now: number) {
   const intent = getIntent(s)
   const intern = internProtection(s)
   const protectedHit = s.snapshot || intern
-  s.mistakes.push({ questionId: s.question.id, selected, floor: s.floor, at: now })
+  s.mistakes.push({ questionId: s.question.id, selected, floor: s.floor, stage:s.stage,step:s.step,at: now })
+  s.lastError={question:s.question,selected}
+  if(s.stage==='hr_round'){
+    const loss=Math.min(10,s.coins)
+    s.coins-=loss
+    effects.push('薪资筹码 −'+loss)
+  }
   if (selected === -1) effects.push('背水超时')
   if (!s.snapshot) {
     s.combo = 0

@@ -17,6 +17,7 @@ import {
   SentryBoot,
   Gauntlet,
 } from './MonsterParts'
+import { Negotiator } from './Negotiator'
 import { Slime, Reaper, Twins, GreatKey } from './CacheMonsters'
 import { Ghost, Vampire, Spider, ArmoredPhase } from './IndexMonsters'
 import { Assassin, Death, Philosopher } from './MarkerMonsters'
@@ -751,6 +752,8 @@ interface MonsterProps {
 
 function Bestiary({ id, phase2, floor }: MonsterProps) {
   switch (id) {
+    case 'hr':
+      return <Negotiator />
     case 'slime':
       return <Slime />
     case 'reaper':

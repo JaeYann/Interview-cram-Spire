@@ -30,7 +30,7 @@ function Timer({ s }: { s: GameState }) {
     Math.min(duration, duration - ((pausedAt ?? now) - (s.gambleStartedAt ?? s.startedAt))),
   )
   const safe = s.isolated || s.relics.includes('fair_lock')
-  const timed = gamble || domain === 'mysql' || domain === 'juc'
+  const timed = gamble || (s.stage !== 'hr_round' && (domain === 'mysql' || domain === 'juc'))
   useEffect(() => {
     if (!timed || pausedAt !== null || s.phase !== 'combat') return
     const update = () => {
@@ -72,7 +72,10 @@ export function QuestionPanel({ s, resolving }: { s: GameState; resolving: boole
   )
   const blocked = hits.reduce((sum, e) => sum + e.blocked, 0)
   const lost = hits.reduce((sum, e) => sum + e.hpBefore - e.hpAfter, 0)
-  const summary = f?.correct ? '敌方生命 −' + lost : '心态 −' + lost
+  const hr = s.stage === 'hr_round'
+  const summary = f?.correct
+    ? (hr ? '心理防线 −' : '敌方生命 −') + lost
+    : '心态 −' + lost + (hr ? ' · ' + (f?.effects.find((t) => t.startsWith('薪资筹码')) ?? '') : '')
   return (
     <section
       className={'question-scroll ' + (q.codeSnippet ? 'has-code ' : '') + (f ? 'feedback' : '')}
@@ -82,7 +85,7 @@ export function QuestionPanel({ s, resolving }: { s: GameState; resolving: boole
       <div className="grain" />
       <div className="writing" key={q.id}>
         <header className="qhead">
-          <span className="seal">{names[q.domain]}</span>
+          <span className="seal">{hr ? 'HR 谈薪' : names[q.domain]}</span>
           <span aria-label={q.difficulty + '星'} className="difficulty">
             {'★'.repeat(q.difficulty)}
             {'☆'.repeat(3 - q.difficulty)}
@@ -92,7 +95,7 @@ export function QuestionPanel({ s, resolving }: { s: GameState; resolving: boole
           <Timer s={s} />
           {!f && s.hintVisible && <span className="hint">提示 · {q.hint}</span>}
         </header>
-        {s.adventure && (
+        {s.adventure && !hr && (
           <div className="source-mark" title={q.resumeTags?.join(' / ')}>
             {q.resumeTags?.length
               ? '[简历命中 · ' +
@@ -130,7 +133,16 @@ export function QuestionPanel({ s, resolving }: { s: GameState; resolving: boole
         {f && (
           <div className="insight" aria-live="polite">
             <h3 className={f.correct ? 'good' : 'bad'}>
-              {f.correct ? '回答正确' : f.selected === -1 ? '背水超时' : '回答错误'} · {summary}
+              {f.correct
+                ? hr
+                  ? '应对得当'
+                  : '回答正确'
+                : f.selected === -1
+                  ? '背水超时'
+                  : hr
+                    ? '回答偏题'
+                    : '回答错误'}{' '}
+              · {summary}
               {blocked > 0 && ' · 格挡 ' + blocked}
               {f.correct && f.taken > 0 && ' · 反伤 ' + f.taken}
             </h3>

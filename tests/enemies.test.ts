@@ -1,16 +1,17 @@
+import {newStage} from '../src/engine/interview'
 import { describe, expect, it } from 'vitest'
 import { cards } from '../src/data/cards'
 import { enemies, enemyIds, enemyPool, getFloor, type EnemyId } from '../src/data/enemies'
 import { floors } from '../src/data/floors'
 import { questions } from '../src/data/questions'
-import { advance, answer, camp, canPlay, chooseReward, playCard, startRun } from '../src/engine/combat'
+import { startBattle,visit,advance, answer, camp, canPlay, chooseReward, playCard, startRun } from '../src/engine/combat'
 import { addCard } from '../src/engine/deck'
 import { getIntent, getStatuses } from '../src/engine/intents'
 import type { GameState } from '../src/engine/types'
 import type { Adventure, CardId } from '../src/types/game'
 
 function enter(floor: number, seed: number, adventure?: Adventure) {
-  let s = startRun('mysql', [], 0, seed, adventure)
+  let s = startBattle('mysql', [], 0, seed, adventure)
   if (floor === 1) return s
   s.seen = []
   s.floor = floor - 1
@@ -23,6 +24,12 @@ function enter(floor: number, seed: number, adventure?: Adventure) {
 // 仅使用公开入口选怪，保证首次意图与真实对局一致。
 function encounter(id: EnemyId) {
   const enemy = enemies[id]
+  if(id==='hr'){
+    const s=startRun('juc',[],0,12,undefined,'male')
+    newStage(s,'hr_round')
+    s.path=s.map.filter(n=>n.col===1&&n.step<3).map(n=>n.id)
+    return visit(s,s.map.at(-1)!.id,0)
+  }
   const cfg = floors.find(f => f.domain === enemy.domain && f.tier === enemy.tier)!
   for (let seed = 0; seed < 100; seed++) {
     const s = enter(cfg.floor, seed)
@@ -43,9 +50,9 @@ const wrong = (s: GameState) => answer(s, (s.question.answerIndex + 1) % 4, s.st
 const next = (s: GameState) => advance(s, s.startedAt + 2000)
 
 describe('怪物池与动作预告', () => {
-  it('21 个独立敌人，普通层随机抽取，精英和首领固定', () => {
+  it('22 个独立敌人，普通层随机抽取，精英和首领固定', () => {
     expect(Object.keys(enemies)).toEqual(enemyIds)
-    expect(enemyIds).toHaveLength(21)
+    expect(enemyIds).toHaveLength(22)
     expect(floors.map(f => enemyPool(f).length)).toEqual([4,1,1,3,1,1,3,1,1,3,1,1])
     for (const floor of floors) {
       const drawn = new Set(Array.from({ length: 32 }, (_, seed) => enter(floor.floor, seed).enemyId))

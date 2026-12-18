@@ -16,6 +16,11 @@ const submit = (correct: boolean) => {
   state().send({ type: 'answer', index })
 }
 
+function begin(adv?: Parameters<ReturnType<typeof state>['start']>[0]) {
+  state().start(adv)
+  const node = run().map.find((n) => n.kind === 'normal' && n.step === 1)!
+  state().send({ type: 'visit', id: node.id })
+}
 function clearFloor() {
   for (let i = 0; i < 12 && run().phase === 'combat'; i++) {
     submit(true)
@@ -43,7 +48,7 @@ describe('两份契约共用战斗引擎', () => {
     state().forge()
     expect(state().forging).toBe(true)
     const adventure = generateLocal('MySQL 索引下推 慢SQL优化 分库分表 MVCC')
-    state().start(adventure)
+    begin(adventure)
     expect(state().forging).toBe(false)
     expect(getFloor(run())).toMatchObject({ domain: 'mysql', enemyName: adventure.titles[0] })
     expect(run().question.resumeTags?.length).toBeGreaterThan(0)
@@ -51,28 +56,34 @@ describe('两份契约共用战斗引擎', () => {
     expect(state()).toMatchObject({ best: 0, resumeBest: 1 })
     state().home()
     expect(state().run).toBeNull()
-    state().start()
+    begin()
     expect(run().preferred).toBe('jvm')
     expect(run().adventure).toBeUndefined()
     expect(getFloor(run()).domain).toBe('redis')
     expect(questions).toContainEqual(run().question)
     clearFloor()
-    clearFloor()
+    const options = run().map.find((n) => n.id === run().path[0])!.next
+    const next =
+      run().map.find((n) => options.includes(n.id) && n.kind !== 'shop') ??
+      run().map.find((n) => options.includes(n.id))!
+    state().send({ type: 'visit', id: next.id })
+    if (run().phase === 'shop') state().send({ type: 'shop', id: 'leave' })
+    else clearFloor()
     expect(state()).toMatchObject({ best: 2, resumeBest: 1 })
   })
 
   it('再战复用本次题库与路线，清空单局状态，只读入对应模式的错题', () => {
-    state().start()
+    begin()
     submit(false)
     const classic = run().question
     expect(resumeNotes(state().history)).toBe('')
 
     const adventure = generateLocal('Redis 秒杀 高并发 库存')
-    state().start(adventure)
+    begin(adventure)
     expect(run().historyIds).toEqual([])
     const first = run().question
     submit(false)
-    state().start(run().adventure)
+    begin(run().adventure)
     expect(run().adventure).toEqual(adventure)
     expect(run()).toMatchObject({
       floor: 1,
@@ -84,7 +95,7 @@ describe('两份契约共用战斗引擎', () => {
     })
     expect(run().deck.some((c) => c.cardId === 'knowledge_gap_curse')).toBe(false)
     state().home()
-    state().start()
+    begin()
     expect(run().historyIds).toEqual([classic.id])
     expect(run().mistakes).toEqual([])
     expect(state().history).toMatchObject([
@@ -94,15 +105,15 @@ describe('两份契约共用战斗引擎', () => {
   })
 
   it('即使题号相同也分别累计错答次数，历史顿悟不会跨模式触发', () => {
-    state().start()
+    begin()
     const q = run().question
     submit(false)
     const adventure = { ...generateLocal('Redis'), questions: [{ ...q, resumeTags: ['Redis'] }] }
-    state().start(adventure)
+    begin(adventure)
     submit(true)
     expect(run().feedback?.insight).toBe(false)
     for (let i = 0; i < 2; i++) {
-      state().start(adventure)
+      begin(adventure)
       submit(false)
       expect(run().mistakes).toMatchObject([{ mode: 'resume', count: 1 }])
     }
@@ -110,18 +121,18 @@ describe('两份契约共用战斗引擎', () => {
       { mode: 'resume', questionId: q.id, count: 2 },
       { mode: 'classic', questionId: q.id, count: 1 },
     ])
-    state().start(adventure)
+    begin(adventure)
     submit(true)
     expect(run().feedback?.insight).toBe(true)
   })
 
-  it('持久化仅保留错题快照和设置，重新载入后可按频次导出简历笔记', async () => {
+  it('持久化包含完整题库但不保存原始简历，重新载入后可按频次导出简历笔记', async () => {
     const storage = new Map<string, string>()
     vi.stubGlobal('localStorage', {
       getItem: (key: string) => storage.get(key) ?? null,
       setItem: (key: string, value: string) => storage.set(key, value),
     })
-    state().start()
+    begin()
     const classic = run().question
     submit(false)
     const adventure = generateLocal('Redis 秒杀 缓存一致性 项目代号 ABC123')
@@ -130,18 +141,19 @@ describe('两份契约共用战斗引擎', () => {
       (q) => q.resumeTags?.includes('缓存一致性') && !q.resumeTags.includes('秒杀'),
     )!
     for (const q of [hot, hot, other]) {
-      state().start({ ...adventure, questions: [q] })
+      begin({ ...adventure, questions: [q] })
       submit(false)
     }
     const saved = new Map(storage)
     const serialized = Array.from(saved.values()).join()
     expect(serialized).not.toContain('ABC123')
-    expect(serialized).not.toContain(adventure.titles[0])
+    expect(serialized).toContain(adventure.titles[0])
     expect(serialized).not.toContain('"run":')
     useGameStore.setState(useGameStore.getInitialState(), true)
     saved.forEach((value, key) => storage.set(key, value))
     await useGameStore.persist.rehydrate()
     expect(state().run).toBeNull()
+    expect(state().save?.data.adventure?.titles).toEqual(adventure.titles)
     const notes = resumeNotes(state().history)
     expect(notes).toContain(hot.prompt)
     expect(notes).toContain(other.prompt)
@@ -156,7 +168,7 @@ describe('两份契约共用战斗引擎', () => {
   })
 
   it('连击按 160 毫秒间隔回放护盾与心态，重复提交不重复扣血或计错', () => {
-    state().start()
+    begin()
     useGameStore.setState({ run: { ...run(), enemyId: 'slime', shield: 6 } })
     submit(false)
     const hits = sequence(run().events).filter((c) => c.event.fx === 'multi_attack')

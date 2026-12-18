@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { sequence } from '../src/components/VfxLayer'
-import { answer, playCard, startRun } from '../src/engine/combat'
+import { answer, playCard, startBattle } from '../src/engine/combat'
 import { generateLocal } from '../src/engine/resumeGenerator'
 
 describe('战报与视觉时序', () => {
   it('多段攻击中护盾衔接准确，三段跳字各间隔 160 毫秒', () => {
-    const s = startRun('juc', [], 0, 12)
+    const s = startBattle('juc', [], 0, 12)
     s.floor = 10
     s.enemyId = 'assassin'
     s.shield = 6
@@ -18,7 +18,7 @@ describe('战报与视觉时序', () => {
     ])
   })
   it('STW 停止帧结束后再落雷', () => {
-    const s = startRun('jvm', [], 0, 123)
+    const s = startBattle('jvm', [], 0, 123)
     s.floor = 9
     s.enemyId = 'fullgc'
     const hits = []
@@ -31,7 +31,7 @@ describe('战报与视觉时序', () => {
     expect(hits.every((c) => c.delay >= 350)).toBe(true)
   })
   it('有诅咒时净化、叠盾、回血，无诅咒只抽牌', () => {
-    const s = startRun('redis', [], 0, 1)
+    const s = startBattle('redis', [], 0, 1)
     s.hp = 85
     s.hand = [{ uid: 'gc', cardId: 'minor_gc' }]
     const plain = playCard(s, 'gc', 2)
@@ -47,7 +47,7 @@ describe('战报与视觉时序', () => {
     (text) => {
       const plan = generateLocal(text)
       for (let seed = 0; seed < 12; seed++) {
-        const q = startRun(plan.domains[0], [], 0, seed, plan).question
+        const q = startBattle(plan.domains[0], [], 0, seed, plan).question
         expect(q.resumeTags?.length).toBeGreaterThan(0)
         expect(q.followUpId).toBeUndefined()
         expect(plan.questions.some((other) => other.followUpId === q.id)).toBe(false)

@@ -10,23 +10,57 @@ import { HandBar } from './HandBar'
 import { getFloor, getIntent, getStatuses } from '../engine/combat'
 import { bossCue } from './bossCue'
 import { VfxLayer, useVitals } from './VfxLayer'
-import { enemies, enemyPool, type IntentKind } from '../data/enemies'
+import type { IntentKind } from '../data/enemies'
 import { useState, type CSSProperties, type ComponentProps } from 'react'
-import { floors } from '../data/floors'
+import { stageNames } from '../engine/mapGenerator'
 import { relics } from '../data/relics'
 import type { GameState } from '../engine/types'
-import { names, rules, stages, accent } from '../ui'
+import { names, rules } from '../ui'
+
+function Coins() {
+  return (
+    <svg
+      className="chip-mark"
+      width="29"
+      height="29"
+      viewBox="0 0 36 36"
+      role="img"
+      aria-label="薪资筹码"
+      stroke="#1f1008"
+      strokeLinejoin="round"
+    >
+      <path d="M5 10L17 3L28 5L34 14L32 25L23 33L10 32L2 23Z" fill="#885023" strokeWidth="3" />
+      <path d="M4 11L14 3L25 4L31 13L28 23L19 29L8 27L2 20Z" fill="#da963c" strokeWidth="2" />
+      <path
+        d="M4 16L5 11L15 4L25 5L28 10L23 8L14 8L9 12ZM5 23L13 25L23 23L18 27L10 26Z"
+        fill="#fff29f"
+        stroke="none"
+      />
+      <path d="M16 9L23 15L16 23L10 17Z" fill="#774222" strokeWidth="2" />
+      <path
+        d="M10 17L16 23L23 15M17 30L17 32M23 28L23 30M28 24L29 26"
+        fill="none"
+        stroke="#ffe487"
+        strokeWidth="2"
+      />
+    </svg>
+  )
+}
 
 export function TopBar({ s, hp = s.hp }: { s: GameState; hp?: number }) {
   const show = useGameStore((g) => g.show)
-  const current = getFloor(s)
+  const stage = stageNames[s.stage]
+  const title = s.gender === 'female' ? '女求职者' : '男求职者'
+  const hr = s.stage === 'hr_round'
+  const topic = hr ? '终面谈薪' : s.encounter ? names[s.encounter.domain] : stage.split(' · ')[1]
   return (
     <header className="ironbar top-bar">
       <div className="identity">
-        <button onClick={() => show('leave')} aria-label="返回首页" title="返回首页">
+        <button onClick={() => show('leave')} aria-label="返回首页" title={title + ' · 返回首页'}>
           <Home size={19} />
+          <Hero gender={s.gender} avatar />
         </button>
-        求职者
+        <span>{title}</span>
       </div>
       <div title="心态">
         <Art id="heart" />
@@ -34,35 +68,33 @@ export function TopBar({ s, hp = s.hp }: { s: GameState; hp?: number }) {
           {hp}/{s.maxHp}
         </b>
       </div>
-      <div>
-        <Art id="fire" />
-        <b className="num">{s.combo}</b> 连击
-      </div>
-      <div className="path-info">
-        <Art id="tower" />第 <b className="num">{s.floor}</b> / 12 层
-        <div className="route">
-          {floors.map((r) => (
-            <span
-              key={r.floor}
-              title={
-                r.floor +
-                ' 层 · ' +
-                (r.floor === s.floor
-                  ? current.enemyName
-                  : (s.adventure?.titles[r.floor - 1] ??
-                    (r.tier === 'normal'
-                      ? names[r.domain] + ' · 随机考官'
-                      : enemies[enemyPool({ floor: r.floor })[0]].name)))
-              }
-              className={r.tier + (r.floor === s.floor ? ' here' : r.floor < s.floor ? ' done' : '')}
-              style={accent(s.adventure?.domains[r.floor - 1] ?? r.domain)}
-            >
-              {r.tier === 'boss' ? '♛' : r.tier === 'elite' ? '◆' : '●'}
-            </span>
-          ))}
+      {s.phase === 'combat' || s.phase === 'answer_feedback' ? (
+        <div title="连击" className="combo-count">
+          <Art id="fire" />
+          <b className="num">{s.combo}</b>
+          <span>连击</span>
         </div>
+      ) : (
+        <button aria-label="查看整副牌组" className="deck-check" onClick={() => show('deck')}>
+          <Art id="book" />
+          <b className="num">{s.deck.length}</b>
+          <span>牌组</span>
+        </button>
+      )}
+      <div className="coin-count" title="薪资筹码">
+        <Coins />
+        <b className="num">{s.coins}</b>
+        <span>筹码</span>
+      </div>
+      <div className="path-info" title={stage}>
+        <Art id="tower" />
+        {stage.split(' · ')[0]}{' '}
+        <b className="num">
+          {s.step}/{hr ? 3 : 5}
+        </b>
         <span className="place">
-          {names[current.domain]} · {s.adventure ? '简历深挖' : stages[current.domain]}
+          {topic} · {s.adventure ? '简历深挖' : '经典试炼'}
+          {s.retried && ' · 复试重考'}
         </span>
       </div>
       <Tools game />
@@ -88,14 +120,17 @@ function Vitals({
   max,
   shield,
   enemy = false,
+  defense = false,
 }: {
   hp: number
   max: number
   shield: number
   enemy?: boolean
+  defense?: boolean
 }) {
   return (
     <div className="hp">
+      {defense && <span className="mental-defense">心理防线</span>}
       <div className="hp-fill" style={{ width: (hp * 100) / max + '%' }} />
       <b className="num">
         {hp}/{max}
@@ -232,19 +267,46 @@ function IntentBanner({ s }: { s: GameState }) {
   )
 }
 
+function battleLine(s: GameState) {
+  const female = s.gender === 'female'
+  const hr = s.stage === 'hr_round'
+  if (!s.hp) return '记下这一题。'
+  if (s.feedback?.correct) {
+    if (hr) return s.enemyHp ? '有商量的余地。' : '条件谈妥了。'
+    return female ? '落笔，破阵！' : '正中要害！'
+  }
+  if (s.feedback) return female ? '再理一遍。' : '稳住，别慌！'
+  if (hr) return '先谈薪酬结构。'
+  if (s.isFollowUp) return '追问？请讲。'
+  if (s.shield > 0) return '有所准备。'
+  return female ? '且看我落笔。' : '翻到这一页。'
+}
+
+function HeroSpeech({ s }: { s: GameState }) {
+  const role = s.gender === 'female' ? '女求职者' : '男求职者'
+  const line = battleLine(s)
+  return (
+    <aside className="hero-speech" aria-label={role + '说'} key={line}>
+      <Hero gender={s.gender} avatar />
+      {line}
+    </aside>
+  )
+}
+
 function Fighters({ s, me }: { s: GameState; me: ReturnType<typeof useVitals> }) {
   const cfg = getFloor(s),
     foe = useVitals(s, 'enemy')
   return (
     <>
       <section className="actor player">
+        <HeroSpeech s={s} />
         <div className="figure">
-          <Hero />
+          <Hero gender={s.gender} />
         </div>
         <Vitals {...me} max={s.maxHp} />
         <div className="under">
           <Conditions s={s} target="player" />
-          <h3 className="my-name">求职者</h3>
+          <h3 className="my-name">{s.gender === 'female' ? '女求职者' : '男求职者'}</h3>
           <div className="journal" aria-live="polite">
             {s.logs.slice(-2).map((l, i) => (
               <p key={l + i}>{l}</p>
@@ -257,30 +319,38 @@ function Fighters({ s, me }: { s: GameState; me: ReturnType<typeof useVitals> })
         <div className="figure">
           <Monster floor={s.floor} id={s.enemyId} phase2={s.phaseTwo} />
         </div>
-        <Vitals {...foe} max={cfg.maxHp} enemy />
+        <Vitals {...foe} max={cfg.maxHp} enemy defense={s.stage === 'hr_round'} />
         <div className="under">
           <Conditions s={s} target="enemy" />
           <h3 title={cfg.enemyTitle} className={s.adventure ? 'custom-name' : ''}>
             {cfg.tier !== 'normal' && <em>{cfg.tier === 'elite' ? '精英' : 'BOSS'}</em>}
             {cfg.enemyName}
           </h3>
-          <p title={cfg.specialDesc}>{s.adventure ? cfg.enemyTitle : cfg.specialDesc}</p>
-          <div className="env" title={rules[cfg.domain]}>
-            {cfg.domain === 'jvm' ? (
-              <>
-                堆内存 {s.heap}%
-                <span>
-                  <i style={{ width: s.heap + '%' }} />
-                </span>
-              </>
-            ) : cfg.domain === 'redis' ? (
-              'TTL · 偶数回合手牌过期'
-            ) : cfg.domain === 'mysql' ? (
-              '慢查询 · 15 秒'
-            ) : (
-              '并发暴击 · 10 秒'
-            )}
-          </div>
+          {s.stage === 'hr_round' ? (
+            <div className="env salary-rule" title={cfg.specialDesc}>
+              谈薪 · 答偏扣 10 筹码
+            </div>
+          ) : (
+            <>
+              <p title={cfg.specialDesc}>{s.adventure ? cfg.enemyTitle : cfg.specialDesc}</p>
+              <div className="env" title={rules[cfg.domain]}>
+                {cfg.domain === 'jvm' ? (
+                  <>
+                    堆内存 {s.heap}%
+                    <span>
+                      <i style={{ width: s.heap + '%' }} />
+                    </span>
+                  </>
+                ) : cfg.domain === 'redis' ? (
+                  'TTL · 偶数回合手牌过期'
+                ) : cfg.domain === 'mysql' ? (
+                  '慢查询 · 15 秒'
+                ) : (
+                  '并发暴击 · 10 秒'
+                )}
+              </div>
+            </>
+          )}
         </div>
       </section>
     </>

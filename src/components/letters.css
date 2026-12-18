@@ -1,0 +1,353 @@
+.letter-page {
+  display: flex;
+  height: calc(100dvh - var(--bar));
+  overflow: auto;
+  padding: clamp(14px, 2.7vh, 36px) 12px;
+  scrollbar-color: #966c3a #261a10;
+}
+
+.letter-folio {
+  width: min(100%, 880px);
+  margin: auto;
+  min-width: 0;
+  font-size: clamp(15px, 1.9vh, 19px);
+}
+
+.letter-sheet {
+  filter: drop-shadow(1px 4px 0 #613e1f) drop-shadow(0 8px 8px #090503);
+  animation: deliver-letter 0.45s ease-out;
+}
+
+.letter-sheet article {
+  --wine: #7b1f14;
+  position: relative;
+  isolation: isolate;
+  color: var(--ink);
+  background:
+    var(--grain), radial-gradient(ellipse 24% 16% at 5% 77%, #a65c221f, transparent),
+    radial-gradient(ellipse 21% 25% at 96% 31%, #a65c222b, transparent),
+    linear-gradient(177deg, transparent 36%, #7853211a 37%, #fff2bd52 37.3%, transparent 43%),
+    radial-gradient(ellipse, #f5e9cb, #e6d7b9 56%, #d6b57c 86%, #925922);
+  background-blend-mode: multiply, normal, normal, normal, normal;
+  padding: clamp(24px, 3.6vh, 48px) clamp(26px, 4vw, 60px);
+  box-shadow: inset 0 0 20px 5px #5933168a;
+  clip-path: polygon(
+    0.6% 0.5%,
+    13% 0.1%,
+    22% 0.45%,
+    29% 0%,
+    34% 0.5%,
+    43% 0.3%,
+    43.5% 1.5%,
+    44% 0%,
+    79% 0.38%,
+    89% 0%,
+    99.7% 0.5%,
+    99.45% 18%,
+    100% 32%,
+    99.6% 57%,
+    100% 61%,
+    98.75% 62%,
+    99.8% 62.45%,
+    99.35% 83%,
+    100% 99.7%,
+    86% 99.2%,
+    59% 100%,
+    57.2% 99.6%,
+    27.8% 100%,
+    27% 98.7%,
+    26.6% 99.5%,
+    0.1% 99.9%,
+    0.5% 78%,
+    0% 60%,
+    0.5% 32%,
+    0.1% 26%,
+    1.4% 25.75%,
+    0% 25%,
+    0.5% 17%
+  );
+}
+
+.letter-sheet article::before {
+  content: '';
+  z-index: -1;
+  position: absolute;
+  inset: 13px;
+  border: 3px double #78542e;
+  outline: 1px solid #83541b80;
+  outline-offset: 3px;
+  pointer-events: none;
+}
+
+.letter-masthead {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  text-align: center;
+  color: var(--wine);
+  border-bottom: 3px double #87643b;
+  padding-bottom: 0.65em;
+}
+
+.letter-masthead span {
+  display: block;
+  font: 900 0.85em/1.2 var(--latin);
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+}
+
+.letter-masthead h1 {
+  font-size: clamp(28px, 5.8vh, 57px);
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+  line-height: 1.44;
+  color: #351e0c;
+  text-shadow: 0 1px 0 #fff1be;
+}
+
+.letter-masthead strong {
+  font-size: 1.05em;
+  letter-spacing: 0.12em;
+}
+
+.letter-portrait {
+  height: clamp(92px, 14vh, 140px);
+  aspect-ratio: 0.85;
+  position: relative;
+  margin-left: 12%;
+}
+
+.letter-portrait::before {
+  content: '';
+  position: absolute;
+  inset: 6% 0;
+  border: 4px double #805528;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#80552825 0 5deg, transparent 5deg 10deg);
+}
+
+.letter-portrait > svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(1px 2px 0 #68432c63);
+}
+
+.letter-page .guild-seal {
+  justify-self: end;
+  margin-right: 10%;
+  width: clamp(74px, 10.8vh, 115px);
+  filter: drop-shadow(1px 4px 1px #47210a8a) sepia(0.65);
+  transform: rotate(10deg);
+}
+
+.letter-page.accepted .guild-seal {
+  filter: drop-shadow(1px 4px 1px #47210a8a);
+  animation: impress-wax 0.43s 0.32s both;
+}
+
+.letter-prose {
+  margin: 0.8em 0;
+  line-height: 1.7;
+}
+
+.letter-prose p:nth-child(2) {
+  text-indent: 2em;
+}
+
+.letter-prose strong,
+.letter-missed,
+.letter-review h2 {
+  color: var(--wine);
+}
+
+.letter-signature {
+  text-align: right;
+  color: #553715;
+  letter-spacing: 0.09em;
+  font-size: 0.93em;
+}
+
+.letter-rounds {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 0.52em 0;
+  border-block: 1px solid #987043;
+  background: #87622c13;
+  color: #665442;
+  text-align: center;
+}
+
+.letter-rounds li + li,
+.letter-record div + div {
+  border-left: 1px solid #98672974;
+}
+
+.letter-rounds b {
+  margin-right: 0.68em;
+}
+
+.letter-rounds .signed {
+  color: #31441b;
+}
+
+.letter-rounds .stopped {
+  color: var(--wine);
+}
+
+.letter-mode {
+  text-align: center;
+  font-size: 0.95em;
+  margin: 0.83em 0 0.7em;
+}
+
+.letter-mode strong {
+  color: var(--wine);
+  display: inline-block;
+  transform: rotate(-4deg);
+  border: 2px solid;
+  line-height: 1.26;
+  margin-left: 0.65em;
+  padding: 0 0.45em;
+}
+
+.letter-record {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  text-align: center;
+  color: #674322;
+  font-size: 0.92em;
+}
+
+.letter-record dd {
+  font: 900 1.52em/1.33 var(--latin);
+  color: #361c10;
+}
+
+.letter-review,
+.letter-note {
+  margin-top: 0.85em;
+  padding-top: 0.6em;
+  border-top: 3px double #805528;
+  font-size: 0.95em;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.letter-review h2 {
+  font-size: 1.12em;
+}
+
+.letter-review p {
+  margin-top: 0.25em;
+}
+
+.letter-review b {
+  display: inline-block;
+  min-width: 5em;
+}
+
+.letter-review .inscription {
+  margin: 0.5em 0;
+}
+
+.letter-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 1.35em auto 0.8em;
+  gap: 16px;
+}
+
+.letter-actions button {
+  font-size: 0.96em;
+  padding: 0.62em 1.08em;
+}
+
+.letter-retry {
+  text-align: center;
+  color: var(--paper);
+  font-size: 0.9em;
+  padding-top: 0.24em;
+  text-shadow: 1px 2px #100d09;
+}
+
+@keyframes deliver-letter {
+  from {
+    transform: translateY(28px) rotate(-2deg);
+    opacity: 0;
+  }
+}
+
+@keyframes impress-wax {
+  0% {
+    transform: rotate(14deg) scale(1.65);
+    opacity: 0;
+  }
+  65% {
+    transform: rotate(10deg) scale(0.92);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .letter-page {
+    padding-inline: 6px;
+  }
+  .letter-sheet article {
+    padding: 22px 20px;
+  }
+  .letter-sheet article::before {
+    inset: 9px;
+    outline-offset: 2px;
+  }
+  .letter-masthead h1 {
+    font-size: clamp(21px, 6.8vw, 35px);
+    letter-spacing: 0.08em;
+    text-indent: 0.08em;
+  }
+  .letter-masthead strong {
+    font-size: clamp(11px, 3.1vw, 15px);
+    letter-spacing: 0;
+  }
+  .letter-masthead span {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+  }
+  .letter-portrait {
+    height: 18vw;
+    margin-left: 0;
+  }
+  .letter-page .guild-seal {
+    width: 14vw;
+    margin-right: 3%;
+  }
+  .letter-rounds li {
+    font-size: 13px;
+  }
+  .letter-rounds b {
+    display: block;
+    margin-right: 0;
+  }
+  .letter-record {
+    font-size: clamp(11px, 3.2vw, 14px);
+  }
+  .letter-record dd {
+    font-size: 1.32em;
+  }
+  .letter-actions {
+    gap: 15px 12px;
+  }
+  .letter-actions button {
+    font-size: 14px;
+    padding: 0.72em;
+    letter-spacing: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter-page .letter-sheet,
+  .letter-page.accepted .guild-seal {
+    animation: none;
+  }
+}

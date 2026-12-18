@@ -7,6 +7,7 @@ import './panels.css'
 import './responsive.css'
 import './forge.css'
 import './vfx.css'
+import './interview.css'
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />

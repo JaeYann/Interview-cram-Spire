@@ -3,14 +3,14 @@ import { cards } from '../src/data/cards'
 import { floors } from '../src/data/floors'
 import { relics } from '../src/data/relics'
 import {
-  advance, answer, camp, canPlay, chooseReward, enemyAttack, playCard, startRun,
+  advance, answer, camp, canPlay, chooseReward, enemyAttack, playCard, startBattle,
 } from '../src/engine/combat'
 import { addCard } from '../src/engine/deck'
 import type { GameState } from '../src/engine/types'
 import type { CardId, RelicId } from '../src/types/game'
 
 function atFloor(floor: number, relics: RelicId[] = []) {
-  let s = startRun('redis', [], 0, 42)
+  let s = startBattle('redis', [], 0, 42)
   if (floor === 1) return s
   s.floor = floor - 1
   s.phase = 'reward'
@@ -97,7 +97,7 @@ describe('回合、出题与牌堆', () => {
   })
 
   it('布隆过滤器只排除错误项，引导话题刷新题目与选项，跳过保留连击', () => {
-    let s = startRun('jvm', [], 0)
+    let s = startBattle('jvm', [], 0)
     s = use(s, 'bloom_filter')
     expect(s.eliminated).toHaveLength(2)
     expect(s.eliminated).not.toContain(s.question.answerIndex)
@@ -151,7 +151,7 @@ describe('回合、出题与牌堆', () => {
     }
     expect(ids.size).toBe(20)
     const history = [...ids].map(questionId => ({ questionId, floor: 1, at: 0, selected: 1 }))
-    const replay = startRun('redis', history, 0, 42)
+    const replay = startBattle('redis', history, 0, 42)
     replay.hp = 80
     expect(right(replay)).toMatchObject({ hp: 85, mistakes: [], feedback: { insight: true, damage: 30 } })
   })
@@ -270,7 +270,7 @@ describe('区域、遗物和首领机制', () => {
 
 describe('整局流转', () => {
   it('连闯 12 层，三选一奖励、无重复遗物、三处营地与胜利结算', () => {
-    let s = startRun('mysql', [], 0, 12345)
+    let s = startBattle('mysql', [], 0, 12345)
     const camps: number[] = []
     let now = 0
     for (let floor = 1; floor <= 12; floor++) {
@@ -313,7 +313,7 @@ describe('整局流转', () => {
     let s = atFloor(1)
     while (s.phase === 'combat') s = next(wrong(s))
     expect(s).toMatchObject({ phase: 'defeat', hp: 0 })
-    const fresh = startRun('juc', s.mistakes, 0, 42)
+    const fresh = startBattle('juc', s.mistakes, 0, 42)
     expect(fresh).toMatchObject({ floor: 1, hp: 100, combo: 0, answered: 0, mistakes: [], relics: [] })
     expect(fresh.deck).toHaveLength(8)
     expect(fresh.historyIds.length).toBeGreaterThan(0)

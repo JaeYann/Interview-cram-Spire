@@ -77,7 +77,7 @@ export interface RelicDef {
 }
 
 export interface FloorConfig {
-  floor: number;              // 1..12
+  floor: number;              // 面试节点序号
   act: 1 | 2 | 3 | 4;         // 1:Redis, 2:MySQL, 3:JVM, 4:JUC
   domain: Domain;
   tier: EnemyTier;
@@ -90,6 +90,9 @@ export interface FloorConfig {
 
 export type GamePhase =
   | 'title'
+  | 'map'
+  | 'event'
+  | 'shop'
   | 'combat'
   | 'answer_feedback'         // 答题后展示解析，等待玩家点击继续
   | 'reward'

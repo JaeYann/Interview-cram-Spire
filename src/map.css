@@ -1,0 +1,501 @@
+/* One unrolled chart, with engraved rules and two turned wooden rollers. */
+.world.after:has(> .trail-map) {
+  height: auto;
+  overflow: clip;
+}
+.trail-map {
+  display: grid;
+  place-items: center;
+  min-height: calc(100dvh - var(--bar));
+  padding: clamp(14px, 3.3dvh, 38px) 0 clamp(10px, 2.5dvh, 30px);
+  color: var(--ink);
+  --cinnabar: #972b1c;
+  --map-height: calc(100dvh - var(--bar) - clamp(14px, 3.3dvh, 38px) - clamp(10px, 2.5dvh, 30px));
+  --roller: clamp(16px, 2.8dvh, 30px);
+  --icon: clamp(42px, min(8.1dvh, 6vw), 92px);
+}
+.trail-scroll {
+  width: min(92vw, max(144dvh, 840px), 1370px);
+  filter: drop-shadow(0 6px 8px #060302ad);
+}
+.trail-paper {
+  height: clamp(460px, calc(var(--map-height) - 2 * var(--roller)), 910px);
+  display: grid;
+  grid-template-columns: 1fr clamp(276px, 30%, 375px);
+  position: relative;
+  isolation: isolate;
+  background:
+    var(--grain), radial-gradient(ellipse 19% 49% at 1% 41%, #86582f59, transparent),
+    radial-gradient(ellipse 25% 21% at 76% 100%, #80411b49, transparent),
+    radial-gradient(ellipse 22% 55% at 55% 90%, #f8d9834a, transparent),
+    radial-gradient(ellipse 43% 79% at 55% 48%, #fff0cc, transparent),
+    linear-gradient(91deg, #c59c5a, #efdab0 16%, #e8c897 45%, #f5e3ba 77%, #dbbb81 100%);
+  background-blend-mode: multiply, normal, normal, normal, normal, normal;
+  box-shadow:
+    inset 0 0 3px 2px #4e2d0a,
+    inset 0 0 24px #603214aa,
+    inset 0 -6px 13px #ae6d2c8c,
+    inset 0 9px 13px #945924a8;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    99.6% 12%,
+    99.8% 20%,
+    99.7% 21%,
+    98.6% 22%,
+    99.7% 22.3%,
+    99.3% 55%,
+    99.8% 65%,
+    99.5% 82%,
+    100% 100%,
+    0 100%,
+    0.5% 80%,
+    0.3% 72%,
+    1% 71%,
+    0.3% 70.5%,
+    0.5% 60%,
+    0.4% 34%,
+    0.7% 20%
+  );
+}
+.trail-paper::before {
+  content: '';
+  position: absolute;
+  inset: 6px 1.35%;
+  border: 1px solid #74431c87;
+  outline: 3px double #71471ca8;
+  outline-offset: 4px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(89deg, transparent 31%, #813e0b16 33%, #ffeda23d 33.2%, transparent 35%),
+    linear-gradient(178deg, transparent 49%, #6c380916 50%, #ffe69a57 50.3%, transparent 51%),
+    radial-gradient(
+      ellipse 6.2% 8.8% at 14% 65%,
+      #8d431a0b 82%,
+      #92491b17 85%,
+      #974c1429 88%,
+      transparent 94%
+    );
+}
+.trail-rod {
+  position: relative;
+  z-index: 2;
+  width: 102%;
+  margin: 0 -1%;
+  height: var(--roller);
+  background:
+    var(--grain), linear-gradient(to right, #482a13, transparent 10% 90%, #52341d),
+    linear-gradient(#3b1f0e, #8c582b 19%, #bd8848 31%, #6c3f1c 52%, #42200e 75%, #1d0e07 90%, #623517 95%);
+  background-blend-mode: multiply, normal, normal;
+  border: 2px solid var(--black);
+  box-shadow: 0 3px 4px #512c1594;
+}
+.trail-rod::before,
+.trail-rod::after {
+  content: '';
+  position: absolute;
+  width: 5.6%;
+  top: -30%;
+  bottom: -30%;
+  border: 2px solid var(--black);
+  background:
+    repeating-linear-gradient(90deg, #28201399 0 2px, #e8bd704a 2px 4px, transparent 4px 29%),
+    linear-gradient(#2f2112, #d4a751 17%, #fbdd91 27%, #ab7931 45%, #644321 71%, #261608 85%, #68421b);
+  box-shadow: inset 0 0 1px 1px #805629;
+  clip-path: polygon(
+    0 30%,
+    15% 9%,
+    25% 11%,
+    29% 27%,
+    50% 27%,
+    55% 0%,
+    71% 0%,
+    74% 12%,
+    100% 12%,
+    100% 88%,
+    74% 88%,
+    71% 100%,
+    55% 100%,
+    50% 73%,
+    29% 73%,
+    25% 89%,
+    15% 91%,
+    0 70%
+  );
+}
+.trail-rod::before {
+  left: -1.8%;
+}
+.trail-rod::after {
+  right: -1.8%;
+  transform: scaleX(-1);
+}
+
+.trail-chart {
+  position: relative;
+}
+.trail-field {
+  position: absolute;
+  inset: 12.5% 1% 11.5%;
+}
+.trail-short .trail-field {
+  inset-block: 18% 16%;
+}
+.trail-terrain,
+.trail-paths {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.trail-terrain {
+  color: #714118;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+}
+.trail-road {
+  stroke: #5a351c;
+  stroke-width: 3;
+  stroke-dasharray: 4 7 5 8;
+  opacity: 0.76;
+}
+.trail-road.lost {
+  opacity: 0.23;
+}
+.trail-road.past,
+.trail-road.onward,
+.trail-road.preview {
+  opacity: 0.97;
+  stroke: var(--cinnabar);
+  stroke-width: 4;
+}
+.trail-road.past {
+  stroke-dasharray: none;
+}
+.trail-node {
+  position: absolute;
+  width: var(--icon);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  color: var(--ink);
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+.trail-node.trail-boss {
+  width: calc(1.32 * var(--icon));
+}
+.trail-node::before {
+  content: '';
+  position: absolute;
+  inset: -14%;
+  background: radial-gradient(closest-side, #f2dcaf 66%, transparent);
+  z-index: -1;
+}
+.trail-node.available::before {
+  background: radial-gradient(closest-side, #fff1bc 33%, #f4d290 69%, transparent);
+}
+.trail-node .trail-symbol,
+.trail-symbol svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.trail-symbol {
+  filter: drop-shadow(0 1px #fff3cc);
+  transition: transform 0.18s ease-out;
+}
+.trail-node.available {
+  z-index: 2;
+}
+.trail-node.future:not(.trail-boss) .trail-symbol,
+.trail-node.visited .trail-symbol {
+  filter: sepia(0.82) saturate(0.7);
+  opacity: 0.89;
+}
+.trail-node.lost .trail-symbol {
+  filter: sepia(0.85);
+  opacity: 0.32;
+}
+.trail-node .trail-ring {
+  position: absolute;
+  inset: -16%;
+  width: 132%;
+  height: 132%;
+  color: var(--cinnabar);
+  animation: trail-pulse 1.8s ease-in-out infinite;
+}
+@keyframes trail-pulse {
+  0%,
+  100% {
+    transform: scale(0.96) rotate(-4deg);
+    opacity: 0.82;
+  }
+  48% {
+    transform: scale(1.053) rotate(2deg);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trail-node .trail-ring {
+    animation: none;
+  }
+}
+.trail-tick {
+  position: absolute;
+  width: 65%;
+  bottom: -5%;
+  right: -16%;
+}
+.trail-node .trail-label {
+  position: absolute;
+  left: 50%;
+  top: 105%;
+  transform: translateX(-50%);
+  font: 900 clamp(13px, min(2dvh, 1.45vw), 22px) / 1.45 var(--serif);
+  white-space: nowrap;
+  padding: 0.07em 0.95em 0.12em;
+  text-shadow: 0 1px 0 #fff0ce;
+  background: linear-gradient(to right, transparent, #f1dcad 14% 86%, transparent);
+  display: none;
+}
+.trail-boss .trail-label,
+.trail-node.available .trail-label {
+  display: block;
+}
+.trail-node.available .trail-label {
+  color: #fff1b9;
+  text-shadow: 0 1px #49190c;
+  background: var(--grain), linear-gradient(#8e301d, #782219);
+  background-blend-mode: multiply, normal;
+  clip-path: polygon(3% 4%, 95% 0, 100% 12%, 96% 52%, 100% 85%, 88% 99%, 1% 95%, 5% 53%, 0 20%);
+}
+.trail-node:enabled:is(:hover, :focus-visible) .trail-symbol {
+  transform: scale(1.14) rotate(-5deg);
+}
+.trail-node:enabled:is(:hover, :focus-visible) .trail-ring {
+  color: #bb2416;
+}
+.trail-node:focus-visible {
+  outline: 2px dashed var(--cinnabar);
+  outline-offset: 16px;
+}
+
+.trail-guide {
+  margin: 0 6% 0 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(21px, 4.2dvh, 52px) 2% clamp(17px, 3dvh, 44px) 8%;
+  background:
+    linear-gradient(90deg, #9a5a241f, transparent 11%),
+    linear-gradient(90deg, #5b331314, #eed5a94d 30%, transparent);
+}
+.trail-guide::before {
+  content: '';
+  position: absolute;
+  inset: 4.5% auto 4.5% 0;
+  width: 5px;
+  border-inline: 1px solid #6d421dd1;
+  border-right-width: 2px;
+  mask-image: linear-gradient(transparent, #000 8% 92%, transparent);
+}
+.trail-heading {
+  text-align: center;
+  margin-bottom: 1.4dvh;
+  position: relative;
+}
+.trail-heading > div {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  color: #844616;
+  font: 900 clamp(18px, 3.05dvh, 37px) / 1 var(--latin);
+}
+.trail-heading > div::before,
+.trail-heading > div::after {
+  content: '';
+  width: 32%;
+  height: 11px;
+  background: currentColor;
+  clip-path: polygon(
+    0 47%,
+    65% 41%,
+    72% 14%,
+    81% 36%,
+    89% 34%,
+    93% 1%,
+    100% 50%,
+    93% 100%,
+    89% 66%,
+    81% 64%,
+    72% 86%,
+    65% 59%,
+    0 53%
+  );
+}
+.trail-heading > div::after {
+  transform: scaleX(-1);
+}
+.trail-heading h1 {
+  font-size: clamp(23px, min(2.5vw, 3.5dvh), 34px);
+  line-height: 1.5;
+  text-shadow: 0 1px #fff2cc;
+}
+.trail-heading p {
+  color: var(--cinnabar);
+  font-size: clamp(14px, 1.95dvh, 20px);
+  letter-spacing: 0.1em;
+}
+.trail-heading b {
+  position: absolute;
+  right: 0;
+  top: -0.7em;
+  color: var(--cinnabar);
+  font-size: clamp(11px, 1.5dvh, 16px);
+  padding: 1px 4px;
+  border: 3px double;
+  transform: rotate(8deg);
+  background: var(--grain), #edd5a2;
+  background-blend-mode: multiply;
+}
+.trail-guide dl {
+  flex: 1;
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  --glyph: clamp(36px, min(5.8dvh, 4vw), 60px);
+}
+.trail-guide dl > div {
+  padding-left: calc(var(--glyph) + 0.7em);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  border-top: 1px solid #74431c4d;
+}
+.trail-guide dt {
+  font-size: clamp(15px, min(1.7vw, 2.12dvh), 21px);
+  font-weight: 900;
+}
+.trail-guide dt svg {
+  position: absolute;
+  inset: 0 auto 0 0;
+  margin: auto 0;
+  width: var(--glyph);
+  height: var(--glyph);
+}
+.trail-guide dd {
+  font-size: clamp(12px, min(1.1vw, 1.77dvh), 16px);
+  color: #624123;
+}
+.trail-guide .spotlight {
+  color: var(--cinnabar);
+  background: linear-gradient(90deg, transparent, #bd6a202b 23%, #bd6a202b 77%, transparent);
+}
+
+@media (max-width: 840px), (max-aspect-ratio: 1/1) {
+  .trail-map {
+    --icon: clamp(42px, min(13vw, 7.4dvh), 78px);
+  }
+  .trail-rod {
+    width: 101.5%;
+    margin-inline: -0.75%;
+  }
+  .trail-paper {
+    height: clamp(478px, calc(var(--map-height) - 2 * var(--roller)), 900px);
+    display: grid;
+    grid-template-columns: 100%;
+    grid-template-rows: auto 1fr;
+  }
+  .trail-guide {
+    margin: 0 5%;
+    background: none;
+    padding: clamp(15px, 2dvh, 24px) 0 0;
+    grid-row: 1;
+  }
+  .trail-guide::before,
+  .trail-heading > div,
+  .trail-guide dl {
+    display: none;
+  }
+  .trail-heading {
+    margin: 0;
+    padding-bottom: 6px;
+    border-bottom: 3px double #74431c8a;
+  }
+  .trail-heading h1 {
+    font-size: clamp(20px, min(6vw, 3.2dvh), 32px);
+  }
+  .trail-heading p {
+    font-size: clamp(13px, 1.9dvh, 18px);
+  }
+  .trail-heading b {
+    top: 20%;
+    right: 1%;
+    font-size: 11px;
+    writing-mode: vertical-rl;
+    padding: 3px 0;
+  }
+  .trail-node .trail-label {
+    display: block;
+    font-size: clamp(12px, min(3.3vw, 1.9dvh), 18px);
+    padding-inline: 0.66em;
+    top: 101%;
+  }
+  .trail-node.lost .trail-label {
+    opacity: 0.48;
+  }
+  .trail-terrain {
+    opacity: 0.22;
+  }
+  .trail-field {
+    inset: 10% 0 12%;
+  }
+  .trail-road {
+    stroke-width: 2.5;
+    stroke-dasharray: 3 6;
+  }
+  .trail-road.past {
+    stroke-width: 3.5;
+    stroke-dasharray: none;
+  }
+}
+@media (max-width: 840px) and (max-height: 650px) {
+  .trail-map {
+    --icon: 42px;
+  }
+  .trail-field {
+    inset-block: 9% 11%;
+  }
+  .trail-node.trail-boss {
+    width: 50px;
+  }
+  .trail-heading h1 {
+    line-height: 1.25;
+  }
+  .trail-heading {
+    padding-bottom: 3px;
+  }
+}
+@media (max-width: 980px), (max-aspect-ratio: 6/5) {
+  .trail-map {
+    padding-top: 37px;
+    --map-height: calc(100dvh - var(--bar) - 37px - clamp(10px, 2.5dvh, 30px));
+  }
+  .world.after:has(> .trail-map) .medals {
+    width: 95%;
+    flex-wrap: nowrap;
+  }
+}
+.trail-short + .trail-guide .trail-heading h1 {
+  font-size: clamp(20px, min(2.17vw, 3dvh), 29px);
+}
+@media (max-width: 840px), (max-aspect-ratio: 1/1) {
+  .trail-short + .trail-guide .trail-heading h1 {
+    font-size: clamp(17px, min(5.7vw, 3.2dvh), 30px);
+  }
+}

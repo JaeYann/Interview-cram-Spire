@@ -9,9 +9,9 @@ import { CourseLink } from './CourseLink'
 import { Code } from './QuestionPanel'
 import '../book.css'
 
-type Filter = Domain | 'all'
-const filters: Filter[] = ['all', ...domains]
-const label = (domain: Filter) => (domain === 'all' ? '全部' : names[domain])
+type Filter = Domain | 'all' | 'hr'
+const filters: Filter[] = ['all', ...domains, 'hr']
+const label = (domain: Filter) => (domain === 'all' ? '全部' : domain === 'hr' ? 'HR' : names[domain])
 function downloadFile(notes: string, name: string) {
   const url = URL.createObjectURL(new Blob([notes], { type: 'text/markdown;charset=utf-8' }))
   const link = document.createElement('a')
@@ -117,7 +117,7 @@ function ReviewEntry({ entry }: { entry: Entry }) {
   return (
     <article className="review-entry" style={accent(q.domain)}>
       <div className="review-meta">
-        <strong>{names[q.domain]}</strong>
+        <strong>{q.id.startsWith('hr-') ? 'HR' : names[q.domain]}</strong>
         <i>
           {sourceName(entry)} · 错 {entry.count ?? 1} 次
         </i>
@@ -164,7 +164,9 @@ export function MistakeBook() {
     source.filter((m) => inRun || mode === 'all' || (m.mode ?? 'classic') === mode),
   )
   const matching = (domain: Filter) =>
-    domain === 'all' ? entries : entries.filter((e) => e.question.domain === domain)
+    domain === 'all'
+      ? entries
+      : entries.filter((e) => (e.question.id.startsWith('hr-') ? 'hr' : e.question.domain) === domain)
   const rows = matching(filter)
   const title = `${inRun ? '本局' : mode === 'resume' ? '简历深挖' : mode === 'classic' ? '普通试炼' : '全部历史'} · ${label(filter)}`
 
@@ -206,7 +208,7 @@ export function MistakeBook() {
             key={domain}
             aria-pressed={filter === domain}
             onClick={() => setFilter(domain)}
-            style={accent(domain === 'all' ? 'general' : domain)}
+            style={accent(domain === 'all' || domain === 'hr' ? 'general' : domain)}
           >
             {label(domain)} <small>{matching(domain).length}</small>
           </button>
@@ -226,7 +228,7 @@ export function MistakeBook() {
         ) : (
           <div className="review-empty">
             <Art id="feather" size={46} />
-            <strong>{filter !== 'all' ? names[filter] : inRun ? '本局' : '历史记录中'}暂无错题</strong>
+            <strong>{filter !== 'all' ? label(filter) : inRun ? '本局' : '历史记录中'}暂无错题</strong>
             <p>
               {entries.length
                 ? '切换模块可查看其他错题。'

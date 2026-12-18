@@ -1,43 +1,59 @@
-/** Codex bearer, facing the opponent. The parent controls sizing and motion. */
-export function Hero() {
+import { memo } from 'react'
+import type { Gender } from '../engine/types'
+import './characters.css'
+
+type Props = { gender?: Gender; avatar?: boolean }
+
+export const Hero = memo(function Hero({ gender = 'male', avatar = false }: Props) {
+  const female = gender === 'female'
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 280 320"
+      viewBox={avatar ? (female ? '65 2 125 125' : '83 7 125 125') : '0 0 280 320'}
+      className={avatar ? 'hero-portrait' : 'hero-body'}
       role="img"
-      aria-label="戴着兜帽、手托符文书的程序员勇者"
+      aria-label={female ? '女求职者，手持符笔的铜发游侠' : '男求职者，手托符文书的兜帽骑士'}
       stroke="#110f14"
       strokeWidth="4.6"
       strokeLinejoin="round"
       strokeLinecap="round"
     >
+      {female ? <QuillBearer /> : <CodexBearer />}
+    </svg>
+  )
+})
+function CodexBearer() {
+  return (
+    <g>
       {/* A split muffler rippling behind the hood. */}
-      <path
-        fill="#79212a"
-        d="M119 113C87 115 62 92 46 88L52 86C29 84 14 77 4 58Q13 63 20 61L10 38C28 53 53 38 73 57L69 48C98 59 94 91 119 96Z"
-      />
-      <path
-        fill="#601d26"
-        d="M109 101C85 113 69 100 46 104S15 129 3 130L21 134L10 151C28 149 39 125 58 134L51 138C80 144 96 123 116 120Z"
-      />
-      <g stroke="none">
+      <g className="hero-muffler">
         <path
-          fill="#b63231"
-          d="M99 99C74 92 70 77 51 76Q24 77 16 66L34 70Q21 59 18 50C44 57 58 44 80 70L76 56C88 65 88 86 99 99Z"
+          fill="#79212a"
+          d="M119 113C87 115 62 92 46 88L52 86C29 84 14 77 4 58Q13 63 20 61L10 38C28 53 53 38 73 57L69 48C98 59 94 91 119 96Z"
         />
-        <path fill="#e75639" d="M19 50C39 56 51 48 63 56Q70 60 75 67C51 53 48 67 27 59Z" />
-        <path fill="#ff9250" d="M28 53C51 52 53 49 65 57L52 55L56 57Z" />
-        <path fill="#441b25" d="M25 74C43 81 61 69 83 92L64 82L70 88Q56 82 45 81Z" />
         <path
-          fill="#b33331"
-          d="M16 131C36 120 33 106 59 105L86 108C69 111 58 112 45 122L52 120Q36 129 21 140L27 131Z"
+          fill="#601d26"
+          d="M109 101C85 113 69 100 46 104S15 129 3 130L21 134L10 151C28 149 39 125 58 134L51 138C80 144 96 123 116 120Z"
         />
-        <path fill="#e95835" d="M29 124C46 101 58 106 75 108Q47 109 29 124Z" />
-        <path
-          fill="#381921"
-          d="M38 129Q56 117 78 118L69 125L85 122Q76 132 63 135L68 130Q52 124 38 129Z"
-        />
-        <path fill="#35151f" d="M48 67L60 64L56 68L78 79L63 74ZM36 62L47 64L42 66Z" />
+        <g stroke="none">
+          <path
+            fill="#b63231"
+            d="M99 99C74 92 70 77 51 76Q24 77 16 66L34 70Q21 59 18 50C44 57 58 44 80 70L76 56C88 65 88 86 99 99Z"
+          />
+          <path fill="#e75639" d="M19 50C39 56 51 48 63 56Q70 60 75 67C51 53 48 67 27 59Z" />
+          <path fill="#ff9250" d="M28 53C51 52 53 49 65 57L52 55L56 57Z" />
+          <path fill="#441b25" d="M25 74C43 81 61 69 83 92L64 82L70 88Q56 82 45 81Z" />
+          <path
+            fill="#b33331"
+            d="M16 131C36 120 33 106 59 105L86 108C69 111 58 112 45 122L52 120Q36 129 21 140L27 131Z"
+          />
+          <path fill="#e95835" d="M29 124C46 101 58 106 75 108Q47 109 29 124Z" />
+          <path
+            fill="#381921"
+            d="M38 129Q56 117 78 118L69 125L85 122Q76 132 63 135L68 130Q52 124 38 129Z"
+          />
+          <path fill="#35151f" d="M48 67L60 64L56 68L78 79L63 74ZM36 62L47 64L42 66Z" />
+        </g>
       </g>
       {/* Coat tails. */}
       <path
@@ -475,7 +491,7 @@ export function Hero() {
       />
       <path fill="#ffb656" stroke="none" d="M136 104L166 112L177 111L165 115Z" />
       {/* Loose leaves and sparks gather over the open spellbook. */}
-      <g stroke="none">
+      <g className="hero-embers" stroke="none">
         <path
           fill="#f29632"
           d="M212 118Q209 110 204 105Q215 108 217 114L218 101Q229 111 227 120Q234 106 250 103L243 116L228 130ZM221 90L224 83L226 94ZM251 90L261 77L256 86Z"
@@ -636,6 +652,401 @@ export function Hero() {
           d="M95 181L98 180L99 182L97 183ZM115 186L117 185L118 187L116 188ZM110 196L115 194L113 197ZM109 203L115 199L113 203ZM126 183L130 184L129 186L126 186ZM144 148L147 143L149 145ZM174 243L178 238L176 244ZM211 293L215 295L214 296Z"
         />
       </g>
-    </svg>
+    </g>
+  )
+}
+function QuillBearer() {
+  return (
+    <g>
+      {/* Loose ponytail, lacquered tie and comb. */}
+      <g className="hero-ponytail">
+        <path
+          fill="#502324"
+          d="M115 42Q96 8 61 13L68 17Q45 11 29 32Q18 45 5 41Q11 54 26 51C8 68 34 115 4 138Q18 138 30 127L20 146Q45 136 55 103L61 110Q66 89 55 71Q49 54 70 48L61 58Q79 56 90 64L104 59Z"
+        />
+        <g stroke="none">
+          <path
+            fill="#a74229"
+            d="M90 34Q65 21 40 39Q21 51 11 44Q26 47 35 31L32 37Q38 24 57 20L72 22L67 17Q82 22 90 34ZM69 42Q45 44 47 67L54 82L47 75Q54 116 27 138L35 120L17 132C48 106 11 67 37 51L30 60Q40 44 69 42Z"
+          />
+          <path
+            fill="#e27639"
+            d="M42 31Q48 23 69 23L57 24L70 26Q52 25 31 39L41 29ZM36 64Q32 78 40 89L38 84Q47 104 30 119Q39 102 32 82L29 85Q25 68 36 56L32 67Z"
+          />
+          <path
+            fill="#25171c"
+            d="M93 47Q70 37 46 50Q60 34 83 40L79 34ZM25 62L22 75L22 91L30 110L31 98L34 106L29 77L27 82ZM46 53Q35 71 50 91L45 74L48 76ZM42 130L53 103L55 107Z"
+          />
+          <path
+            fill="#f4b965"
+            d="M23 45L39 29L36 35ZM27 83L27 73L30 66L29 74L31 82ZM52 21L63 20L60 22Z"
+          />
+        </g>
+      </g>
+      <path
+        fill="#ae6c32"
+        strokeWidth="3"
+        d="M73 61L76 45L83 33L74 11L96 26L106 6L112 31L107 55L96 68Z"
+      />
+      <path
+        fill="#ffdc83"
+        stroke="none"
+        d="M78 56L79 45L87 34L80 19L92 27L87 27L93 32ZM101 24L105 13L108 26Z"
+      />
+      {/* Split riding coat, gilt facing. */}
+      <path
+        fill="#18423f"
+        d="M94 136L74 183C57 207 50 215 19 218L28 225L7 243L19 242L4 262Q28 253 44 256L38 265Q77 257 95 236L90 251L120 227L165 253L184 258L170 235L183 237L157 184L151 138Z"
+      />
+      <g stroke="none">
+        <path
+          fill="#0e2529"
+          d="M90 162L80 205L57 222L67 223L24 249L45 244L38 251L79 241L90 227L92 236L99 202L104 226L135 223L152 249L177 254L159 232L168 230L158 202Z"
+        />
+        <path
+          fill="#33736a"
+          d="M84 170Q62 214 26 219L29 221L45 220L32 228Q60 223 77 203L68 207ZM68 226L60 230L74 222Q66 234 34 242Z"
+        />
+        <path
+          fill="#c48849"
+          d="M57 215L32 223L19 237L35 234L15 254L30 251L49 252L45 258L67 249L52 252L54 248L23 250L40 232L24 234L34 225ZM158 241L176 254L170 243L172 249Z"
+        />
+      </g>
+      {/* Wrinkled breeches, bent knee and sabaton. */}
+      <path
+        fill="#37313a"
+        d="M125 186L155 189L189 219L186 238L192 249L184 288L194 293L215 300L222 307L220 312L166 312L157 308L162 288L152 249L131 234L114 209Z"
+      />
+      <path fill="#1d1820" stroke="none" d="M131 209L179 224L157 221L171 227L151 230L160 238L140 228Z" />
+      <path fill="#84705b" stroke="none" d="M158 205L178 216L165 214L169 219L156 214Z" />
+      <path fill="#633421" strokeWidth="3.6" d="M150 240L189 237L185 290L196 298L186 303L165 301Z" />
+      <path
+        fill="#674531"
+        strokeWidth="3"
+        d="M164 283L183 288L191 285L189 292L206 295Q220 299 221 308L192 309L159 305Z"
+      />
+      <path fill="#2b3033" strokeWidth="3" d="M156 253L172 246L189 251L185 282L177 289L164 283Z" />
+      <path fill="#3a4549" strokeWidth="3.6" d="M150 230L176 219L192 227L191 246L169 259L154 252Z" />
+      <g stroke="none">
+        <path
+          fill="#16181e"
+          d="M153 234L168 248L188 232L181 243L188 241L169 256L156 248ZM161 256L169 261L177 256L172 266L185 261L171 277L177 284L166 281ZM166 293L179 294L192 302L217 301L219 307L164 304Z"
+        />
+        <path
+          fill="#af753d"
+          d="M151 239L168 250L190 234L184 243L169 254L157 250ZM157 257L164 266L170 271L174 279L163 277ZM185 253L187 250L182 276L178 281ZM190 294Q212 294 215 302L201 298L202 303Z"
+        />
+        <path fill="#a79b83" d="M155 230L175 221L186 227L175 225L167 238L167 228Z" />
+        <path
+          fill="#f9da8b"
+          d="M186 227L176 223L183 223ZM182 245L188 237L179 245ZM184 258L186 252L184 269ZM195 294L204 296L200 297Z"
+        />
+      </g>
+      <path
+        fill="#413c40"
+        d="M107 177L136 211L113 239L111 249L101 253L82 292L102 306L104 315L68 317L37 309L39 298L50 285L71 231L81 225L82 217Z"
+      />
+      <path stroke="none" fill="#19191e" d="M94 218L128 211L117 228L104 231L99 226L110 224Z" />
+      <path
+        fill="#693b27"
+        strokeWidth="3"
+        d="M71 238L105 247L89 275L79 292L91 299L82 306L44 298L59 277Z"
+      />
+      <path fill="#363e44" strokeWidth="3.6" d="M64 248L93 253L95 268L80 287L72 292L47 284L59 272Z" />
+      <path fill="#424a4d" strokeWidth="3.4" d="M60 244L72 227L86 223L106 232L110 244L100 261L74 258Z" />
+      <path
+        fill="#563423"
+        strokeWidth="3.4"
+        d="M34 305L38 292L51 278L70 286L82 285L84 296Q103 304 104 313L68 313Z"
+      />
+      <g stroke="none">
+        <path
+          fill="#201c22"
+          d="M66 242L86 237L91 233L98 244L103 237L100 252L93 255L74 254ZM78 264L92 261L73 281L55 280L69 274L67 268ZM41 300L49 286L60 294L55 297L70 298L61 301L67 309L38 303ZM93 306L78 311L100 310Z"
+        />
+        <path
+          fill="#78837d"
+          d="M67 242L74 230L86 226L102 233L86 231L83 246L79 234ZM65 257L74 261L61 272L66 264Z"
+        />
+        <path
+          fill="#ae7235"
+          d="M64 243L84 247L105 239L98 250L83 255L72 251ZM58 265L68 272L92 260L86 270L70 278L58 275ZM42 290L52 282L66 289L54 287L50 290ZM85 299L97 307L82 307Z"
+        />
+        <path
+          fill="#f0d68e"
+          d="M68 239L74 228L88 226L78 231ZM65 244L85 248L92 245L85 250L72 248ZM55 274L62 263L59 272ZM46 285L53 282L57 285ZM89 301L96 304L93 306Z"
+        />
+      </g>
+      <path
+        fill="none"
+        strokeWidth="2"
+        d="M64 239L73 235M82 289L61 296M64 310L76 299M69 293L78 289M50 303L48 307M86 246L98 241M84 269L78 277M76 242L78 240"
+      />
+      {/* Left lapel and right arm reaching for the nib. */}
+      <path fill="#1f514d" d="M126 110Q165 98 177 139L186 160L209 148L222 172Q193 194 177 191L162 183Z" />
+      <path
+        fill="#17262a"
+        stroke="none"
+        d="M159 141L176 148L180 162L183 159L170 169L163 166L175 182L171 184L151 176Z"
+      />
+      <path fill="#b07a39" strokeWidth="3.5" d="M169 176L199 151L210 153L221 174L185 193L175 192Z" />
+      <path fill="#393e42" strokeWidth="2.5" d="M180 172L197 158L209 177L182 190L174 183Z" />
+      <path fill="#1c1d22" stroke="none" d="M177 181L194 174L194 169L201 179L184 187Z" />
+      <path fill="#f7bf6b" stroke="none" d="M176 173L194 158L190 165L182 168ZM202 156L208 155L215 170Z" />
+      {/* Fitted cuirass. The little star repeats on the collar, belt and book. */}
+      <path
+        fill="#205750"
+        d="M88 102L152 99L174 136L160 165L158 180L170 202L164 220L136 240L123 229L111 239L83 222L85 196L101 167L85 160L72 128Z"
+      />
+      <path
+        fill="#0d3033"
+        stroke="none"
+        d="M116 121L124 156L151 143L148 150L164 140L151 176L163 200L149 218L142 202L133 228L116 213L103 226L88 218L90 196L108 167L84 155L82 137Z"
+      />
+      <path
+        fill="#498275"
+        stroke="none"
+        d="M144 119L154 127L167 127L161 134L142 147L135 143ZM110 162L126 165L154 157L142 165L133 165L142 168L112 169ZM149 203L158 208L151 215L156 214L148 226L157 206Z"
+      />
+      <path fill="#cf924a" strokeWidth="2.5" d="M134 137L142 134L148 149L165 134L160 148L144 157Z" />
+      <path fill="#583426" strokeWidth="3.2" d="M87 185L151 107L157 116L101 191Z" />
+      <path fill="#94613c" stroke="none" d="M103 172L142 124L130 143L133 139L111 169Z" />
+      <path fill="#a86c38" strokeWidth="2" d="M109 162L125 142L133 149L117 166Z" />
+      <path fill="#301f1d" stroke="none" d="M116 159L124 149L128 151L119 161Z" />
+      <path fill="#e8bb62" stroke="none" d="M112 161L123 145L122 151Z" />
+      <path fill="#672f22" strokeWidth="3" d="M98 164L127 175L158 168L164 185L129 194L93 188Z" />
+      <path fill="#e0a154" strokeWidth="3" d="M125 184L139 169L154 179L145 193L140 206L135 194Z" />
+      <path fill="#258070" strokeWidth="2" d="M134 183L139 175L147 181L140 192Z" />
+      <path stroke="none" fill="#abe4ac" d="M136 182L139 177L141 179L137 184Z" />
+      <path
+        stroke="none"
+        fill="#e1ac61"
+        d="M126 191L132 210L137 213L141 207L151 210L159 193L156 211L136 230L123 217L117 226L123 213L134 220L126 209ZM161 208L145 231L165 213ZM158 172L159 177L148 175Z"
+      />
+
+      {/* Gold-bound notebook held tight against the hip. */}
+      <path fill="#563327" strokeWidth="4" d="M74 150L124 161L113 220L62 209Z" />
+      <path fill="#ecb66c" strokeWidth="2" d="M75 151L122 159L120 166L70 157Z" />
+      <path fill="#244043" strokeWidth="3.5" d="M71 158L121 166L111 222L60 211Z" />
+      <path fill="#102426" stroke="#b9894d" strokeWidth="2" d="M78 164L115 171L107 215L68 207Z" />
+      <path
+        stroke="none"
+        fill="#f4c36d"
+        d="M110 165L119 167L117 179ZM94 217L103 214L110 207L109 219ZM74 165L70 183L67 181L71 162Z"
+      />
+      <path
+        fill="none"
+        stroke="#efc778"
+        strokeWidth="3.5"
+        d="M87 180L79 185L84 192M96 179L87 197M103 184L108 191L101 195"
+      />
+      <path fill="#234944" d="M65 129L87 156L67 173L73 189L56 195L36 171L41 158Z" />
+      <path fill="#0f2628" stroke="none" d="M52 160L84 147L77 162L59 169Z" />
+      <path fill="#3b4240" strokeWidth="3.2" d="M39 158L66 160L75 193L53 203L33 179Z" />
+      <path fill="#727d71" stroke="none" d="M40 161L54 169L63 163L57 171L65 185L46 171L37 176Z" />
+      <path fill="#a36a37" strokeWidth="3" d="M45 197L58 179L71 176L76 186L57 208Z" />
+      <path
+        fill="#64402e"
+        strokeWidth="3.7"
+        d="M54 202L66 188L76 183L83 185L83 194L91 201L91 210L82 217L65 215Z"
+      />
+      <path fill="#1e151a" stroke="none" d="M58 203L70 209L78 205L83 208L89 202L86 211L80 215L66 213Z" />
+      <path
+        fill="#a67844"
+        stroke="none"
+        d="M58 201L68 191L74 193L70 195ZM71 190L76 186L82 188L77 189L76 197ZM83 198L89 201L87 205L84 201Z"
+      />
+      <path
+        fill="none"
+        strokeWidth="2.1"
+        d="M71 188L78 194L85 193M74 213L82 202M69 211L74 205M80 216L85 209"
+      />
+      <path fill="#f2bd6c" stroke="none" d="M61 181L69 178L61 185L49 196ZM42 161L53 164L45 164L39 170Z" />
+      {/* A tiered pauldron over a cream fur-lined mantle. */}
+      <path fill="#36423f" strokeWidth="3.9" d="M72 117L95 122L104 149L82 159L67 149L44 154Z" />
+      <path fill="#a07340" stroke="none" d="M52 148L76 143L85 151L98 146L80 156L72 148Z" />
+      <path fill="#4f6158" d="M46 141L56 120L82 107L109 118L103 142L86 150L69 141L51 146Z" />
+      <path fill="#262c2d" stroke="none" d="M55 137L67 123L83 125L100 122L100 139L87 144L72 136Z" />
+      <path fill="#9b9f80" stroke="none" d="M57 134L59 122L71 115L85 117L67 123L67 128Z" />
+      <path
+        fill="#d5984f"
+        strokeWidth="2.3"
+        d="M48 139L71 134L85 141L104 135L104 142L86 151L72 143L47 146Z"
+      />
+      <path fill="#f0c175" stroke="none" d="M53 140L69 136L84 142L92 141L87 146L71 139L53 143Z" />
+      <path
+        fill="#d9b278"
+        strokeWidth="3.8"
+        d="M76 98L102 86L152 93L177 106L167 109L183 120L155 122L150 132L142 126L135 138L122 128L121 134L108 126L103 129L89 121L64 126L69 117L51 121L56 109L47 110Z"
+      />
+      <path
+        fill="#90603e"
+        stroke="none"
+        d="M76 114L88 109L125 116L141 124L134 123L133 132L118 122L120 129L109 120L103 125L89 118L71 122L78 116L62 116Z"
+      />
+      <path
+        fill="#ffe4a6"
+        stroke="none"
+        d="M56 114L68 103L67 109L82 101L80 106L93 100L119 109L108 110L120 117L96 111L102 116L92 112L83 116L87 111L72 112L78 109ZM159 105L173 116L151 112Z"
+      />
+      <path
+        fill="#af7130"
+        strokeWidth="2.5"
+        d="M88 113L99 109L105 96L109 109L119 114L108 118L101 134L98 119Z"
+      />
+      <path
+        fill="#fff0a1"
+        stroke="none"
+        d="M92 113L101 111L104 102L104 112L112 114L103 116L101 125L100 115Z"
+      />
+      {/* High cheekbones, reflected light from the pen. */}
+      <path fill="#a45337" strokeWidth="3.5" d="M100 90L118 81L148 86L144 105L150 112L138 122L110 105Z" />
+      <path fill="#492222" stroke="none" d="M110 95L142 90L142 111L132 110L138 114Z" />
+      <path
+        fill="#e89257"
+        strokeWidth="3.7"
+        d="M93 55L129 26L172 37L179 55L175 68L181 76L177 80L176 86L168 99L157 109L145 107L112 95L105 91L98 94L89 86L88 76L95 71Z"
+      />
+      <g stroke="none">
+        <path
+          fill="#a1543a"
+          d="M94 76L102 80L106 67L133 39L173 47L176 59L169 55L162 64L153 64L132 61L122 72L124 83L117 80L125 97L107 88L99 90L91 83Z"
+        />
+        <path
+          fill="#ffc777"
+          d="M126 77L141 75L152 69L156 60L149 56L159 50L168 53L163 67L170 73L176 75L172 89L158 105L142 102L139 96L146 88L129 90L136 82Z"
+        />
+        <path
+          fill="#ffdf91"
+          d="M135 77L149 74L144 80L138 81ZM161 70L169 80L161 79ZM173 87L167 98L156 106L147 103L158 103ZM148 91L157 86L165 85L164 88Z"
+        />
+        <path
+          fill="#dc6940"
+          d="M126 83L148 80L141 85L129 86ZM159 68L160 79L154 81L159 85L165 82ZM167 79L173 76L175 80Z"
+        />
+        <path fill="#7e2d28" d="M142 91L155 89L158 90L167 87L164 92L158 96L150 95Z" />
+        <path fill="#ffdb9b" d="M147 92L163 90L158 93L151 93Z" />
+        <path
+          fill="#472021"
+          d="M163 67L164 74L169 79L163 81L166 79ZM156 80L153 81L157 82ZM116 80L115 89L120 92ZM131 81L135 78L132 83ZM145 92L143 89L148 91L158 91L167 87L163 91L149 93ZM152 98L158 97L154 100Z"
+        />
+      </g>
+      <path
+        fill="#fff5cf"
+        strokeWidth="1.8"
+        d="M122 63Q135 59 152 71Q134 79 122 63ZM164 69L177 57L174 68L168 71Z"
+      />
+      <g fill="#261417" stroke="none">
+        <path d="M119 52L132 50L152 58L157 57L154 62L132 55L120 56ZM163 59L176 47L179 51L164 62Z" />
+        <path d="M115 57L126 61L120 56L131 60Q142 60 153 72L146 69L144 74L135 74L132 66L125 65L128 69L120 65L115 62L121 62ZM164 69L175 56L181 54L179 59L175 62L174 68L170 71L167 69L171 62Z" />
+      </g>
+      <path fill="#52ab84" stroke="none" d="M134 68L139 71L145 69L142 73L136 72ZM169 68L173 66L172 69Z" />
+      <path fill="#ffffdb" stroke="none" d="M139 65L143 66L142 69L139 68ZM171 62L174 61L173 65L171 65Z" />
+      {/* Copper hair and circlet. */}
+      <path
+        fill="#622825"
+        strokeWidth="4"
+        d="M82 90L68 94L76 82L66 85L73 63L72 45L81 28L95 22L89 13L106 16L111 10L129 4L144 6L154 12L162 7L161 18Q177 20 183 35L190 35L184 43L187 55L174 50L156 36Q150 51 139 55L143 41Q130 58 114 63L115 56L109 66Q104 86 124 100L112 99L117 109Q98 101 95 74L90 72L88 81L95 96L84 91L73 111Q70 103 82 90Z"
+      />
+      <g stroke="none">
+        <path
+          fill="#34171e"
+          d="M71 81L86 59L84 67L98 53L94 66L106 54L104 63L118 45L115 57L144 34L131 49L116 61L118 54L106 67L106 78L114 93L105 89L112 103L103 96L98 75L90 69L85 77L92 91L84 88L79 97L84 79ZM150 26L165 26L174 35L173 30L185 49L176 46L155 32L143 49Z"
+        />
+        <path
+          fill="#ae482b"
+          d="M82 57L76 55L78 43L90 30L101 29L93 22L113 20L113 15L125 11L120 15Q141 4 154 16L134 18L147 19L118 29L121 24L102 37L102 33ZM115 43L128 30L144 24L131 31L136 31L118 48L122 40ZM160 22L176 29L175 32L164 28ZM102 70L106 88L101 82Z"
+        />
+        <path
+          fill="#e6793e"
+          d="M80 45L94 32L111 25L92 37L98 35L86 46ZM105 21L119 15L116 20L130 12L141 11L132 14L132 17L120 20L111 26L113 21ZM124 36L138 28L128 36ZM161 22L172 24L178 32L169 26Z"
+        />
+        <path
+          fill="#ffd785"
+          d="M112 16L128 6L141 8L124 10ZM81 38L86 31L93 31L83 36ZM160 19L173 24L166 23ZM99 80L102 91L100 89Z"
+        />
+        <path
+          fill="#28171a"
+          d="M90 54L100 44L94 52L101 49L95 56ZM109 35L112 28L112 33ZM124 18L132 14L128 18ZM78 47L83 40L81 47L86 44L82 51ZM138 23L148 21L144 23Z"
+        />
+      </g>
+      <path fill="#aa6431" strokeWidth="2.4" d="M76 56L92 42L106 36L86 55L95 57L80 72L77 78Z" />
+      <path fill="#ffc568" stroke="none" d="M78 58L99 41L82 59L91 58L81 68L84 61Z" />
+      <path fill="#d49b45" strokeWidth="2.7" d="M78 54L92 61L81 69L69 63Z" />
+      <path fill="#53937b" strokeWidth="2" d="M79 58L86 61L80 65L74 62Z" />
+      <path fill="#fff29c" stroke="none" d="M76 60L80 57L83 60L79 62Z" />
+      <path fill="#d99647" strokeWidth="2.6" d="M89 81L98 86L102 96L96 105L90 97L93 89Z" />
+      <path fill="#ffec9c" stroke="none" d="M95 90L98 96L95 100L94 96Z" />
+
+      {/* A fountain pen fashioned into a polearm, script caught in the air. */}
+      <g className="hero-stylus">
+        <path fill="#4d2821" strokeWidth="4" d="M164 287L165 258L224 112L242 90L239 113L177 266Z" />
+        <path fill="#ba6d39" stroke="none" d="M168 259L225 117L224 128L171 263Z" />
+        <path fill="#e8a74d" strokeWidth="3" d="M163 284L160 267L166 251L179 257L177 269Z" />
+        <path fill="#efb452" strokeWidth="3" d="M212 129L224 103L241 108L231 134L224 138Z" />
+        <path fill="#995e34" strokeWidth="2.5" d="M197 179L214 187L210 198L193 190Z" />
+        <path
+          fill="#ffc868"
+          strokeWidth="3.5"
+          d="M218 105L225 90Q236 79 240 69L269 29L265 62Q257 82 258 99L238 118L233 109Z"
+        />
+        <path fill="#8c4a26" stroke="none" d="M221 104L228 95L264 41L244 91L248 100L237 113L232 106Z" />
+        <path
+          fill="#fff7c1"
+          stroke="none"
+          d="M223 99L245 64L241 69L266 37L250 65L253 62ZM244 108L250 98L246 88L263 50L253 86L255 95L251 92L256 98Z"
+        />
+        <path
+          fill="#3f261c"
+          strokeWidth="2.3"
+          d="M267 33L238 96L232 94L226 100L230 104L240 104L242 98L239 95Z"
+        />
+        <path
+          fill="#246656"
+          strokeWidth="3"
+          d="M221 115L210 93L209 83L230 103L241 107L263 103L247 116L229 122Z"
+        />
+        <path fill="#ddb253" strokeWidth="3" d="M225 104L239 104L240 118L226 135L220 118Z" />
+        <path fill="#278879" strokeWidth="2.4" d="M227 111L235 108L235 117L227 126L224 117Z" />
+        <path fill="#8fd0a3" stroke="none" d="M226 115L232 110L231 117L228 122Z" />
+        <path
+          fill="#ffe997"
+          stroke="none"
+          d="M222 111L227 106L237 106L226 109L223 119ZM212 91L224 103L218 103ZM242 110L253 107L243 113ZM194 188L197 181L203 184L199 184ZM162 268L165 254L172 256L168 258Z"
+        />
+        <g stroke="none" className="hero-embers">
+          <path
+            fill="#f5ae4a"
+            d="M185 84Q191 68 216 66L205 64Q228 66 238 48L242 38Q239 64 218 69Q193 71 185 84ZM244 80L255 73Q272 61 271 42Q279 64 254 76ZM272 105L274 100L277 102L277 109ZM215 60L207 47L197 45L205 40L205 23L211 38L219 40L212 46ZM241 32L238 21L233 19L238 17L239 9L242 16L246 18L241 22Z"
+          />
+          <path
+            fill="#fff4af"
+            d="M206 41L206 33L209 41L214 42L209 44L211 51L206 44L202 44ZM237 19L239 14L241 18L240 22ZM191 61L193 55L197 61L194 66ZM224 80L228 72L229 77L227 81Z"
+          />
+        </g>
+      </g>
+      {/* Reinforced glove wrapping the shaft. */}
+      <path
+        fill="#7e4227"
+        strokeWidth="4"
+        d="M198 153L207 144L212 136L220 136L221 139L230 139L235 145L232 152L233 158L226 169L213 172L205 167Z"
+      />
+      <path
+        fill="#351c1b"
+        stroke="none"
+        d="M202 154L210 148L219 151L216 159L229 156L226 164L215 169L208 166Z"
+      />
+      <path
+        fill="#cf8341"
+        stroke="none"
+        d="M204 153L209 146L214 139L218 139L217 145L212 147L220 151L215 154ZM224 141L230 142L232 146L223 144ZM222 150L230 153L220 153Z"
+      />
+      <path
+        fill="none"
+        strokeWidth="2.4"
+        d="M220 138L214 146L223 151L217 159L209 155M222 146L232 151M219 157L229 160M215 162L227 165"
+      />
+      <path stroke="none" fill="#ffce7a" d="M211 146L214 138L218 139L215 142ZM223 143L226 141L232 144Z" />
+    </g>
   )
 }

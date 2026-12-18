@@ -19,6 +19,10 @@ export const internProtection = (s: GameState) => s.relics.includes('big_tech_in
 // 预告、开场效果与答错伤害使用同一个招式，避免画面提示与实际结算不同。
 function moveFor(s: GameState): Move {
   const enemy = enemies[s.enemyId]
+  if(s.enemyId==='hr' && getFloor(s).tier!=='boss'){
+    if(getFloor(s).tier==='normal')return s.turn%2?{kind:'attack',name:'履历核验',power:11}:{kind:'block',name:'岗位匹配',block:7,power:12}
+    return s.turn%2?{kind:'debuff',name:'施压追问',weak:1,power:13}:{kind:'multi_attack',name:'反复试探',power:8,strikes:2}
+  }
   const cycle = s.phaseTwo && enemy.secondPhase ? enemy.secondPhase : enemy.intents
   if (s.enemyId === 'trainer') {
     return cycle[s.enemyHp <= enemy.maxHp / 2 ? 3 : Math.min(3, s.turn - 1)]

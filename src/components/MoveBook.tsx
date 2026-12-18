@@ -1,7 +1,8 @@
+import { useGameStore } from '../store/useGameStore'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { bossPhases } from '../data/bossPhases'
 import { enemies } from '../data/enemies'
-import { answer, playCard, startRun } from '../engine/combat'
+import { answer, playCard, startBattle } from '../engine/combat'
 import { dealQuestion } from '../engine/questionPicker'
 import { accent, names, stages } from '../ui'
 import { bossCue } from './bossCue'
@@ -149,7 +150,7 @@ export const moves = [...playerMoves, ...enemyMoves] as const
 
 // 在独立的固定种子局面上执行一次真实结算，演示不会读写玩家的进度和错题本。
 export function previewEvents({ fx, enemy, floor }: (typeof moves)[number]) {
-  const s = startRun(enemies[enemy].domain, [], 0, 1)
+  const s = startBattle(enemies[enemy].domain, [], 0, 1)
   s.floor = floor
   s.enemyId = enemy
   s.hp = 80
@@ -238,7 +239,7 @@ export const bossMoves = bosses.flatMap((boss) =>
 // 用和实战相同的答题流程跨越生命阈值，避免图鉴自行伪造伤害、转阶段和击杀战报。
 export function previewBoss({ enemy, floor, turn, scene }: (typeof bossMoves)[number]) {
   const { domain, maxHp } = enemies[enemy]
-  const s = startRun(domain, [], 0, 1)
+  const s = startBattle(domain, [], 0, 1)
   s.floor = floor
   s.enemyId = enemy
   s.turn = scene === 'skill' ? turn : 1
@@ -270,7 +271,7 @@ function BossRack({ index, select }: { index: number; select: (index: number) =>
                 key={enemy}
                 style={accent(domain)}
                 aria-label={names[domain] + ' · ' + name}
-                title={'第 ' + floor + ' 层 · ' + name}
+                title={(floor <= 6 ? '一面' : '二面') + ' · ' + name}
                 aria-pressed={bossIndex === i}
                 onClick={() => select(i * bossScenes.length + sceneIndex)}
               >
@@ -356,7 +357,7 @@ export function MoveBook({ close }: { close: () => void }) {
 
   useEffect(() => {
     function keyboard(event: KeyboardEvent) {
-      if (event.metaKey || event.altKey || event.ctrlKey) return
+      if (event.metaKey || event.altKey || event.ctrlKey || useGameStore.getState().overlay) return
       if (event.key === 'Escape') close()
       if (event.key === 'ArrowLeft') turn(-1)
       if (event.key === 'ArrowRight') turn(1)
@@ -384,9 +385,15 @@ export function MoveBook({ close }: { close: () => void }) {
             </button>
           ))}
         </div>
-        <span className="num">
+        <button
+          className="num"
+          title="音乐与音效"
+          aria-label="音乐与音效"
+          onClick={() => useGameStore.getState().show('audio')}
+        >
+          ♫　
           {String(index + 1).padStart(2, '0')} / {entries.length}
-        </span>
+        </button>
       </header>
       <section className="move-field">
         <Dungeon />
@@ -419,6 +426,7 @@ export function MoveBook({ close }: { close: () => void }) {
             </div>
           </div>
           <VfxLayer
+            speed={slow ? 0.35 : 1}
             events={events}
             boss={cue}
             charge={'fx' in move && move.fx === 'charge'}

@@ -1,3 +1,4 @@
+import { battleAudio } from '../audio/player'
 import { useLayoutEffect, useState, type CSSProperties } from 'react'
 import type { BattleEvent, GameState } from '../engine/types'
 import { PixelStrip, Sprite } from './PixelStrip'
@@ -297,10 +298,23 @@ interface VfxProps {
   events: BattleEvent[]
   charge?: boolean
   thorns?: boolean
+  speed?: number
   boss?: BossCue
 }
 
-export function VfxLayer({ events: fx, charge = false, thorns = false, boss }: VfxProps) {
+export function VfxLayer({ events: fx, charge = false, thorns = false, boss, speed = 1 }: VfxProps) {
+  const kind = boss?.kind,
+    id = boss?.id
+  useLayoutEffect(() => {
+    let cancel: (() => void) | undefined
+    const handle = window.setTimeout(() => {
+      cancel = battleAudio(sequence(fx), boss, speed)
+    }, 0)
+    return () => {
+      window.clearTimeout(handle)
+      cancel?.()
+    }
+  }, [fx, kind, id, speed])
   return (
     <div className="vfx" aria-hidden="true">
       {boss && <BossEffects cue={boss} />}

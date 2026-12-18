@@ -1,3 +1,9 @@
+import { MapScreen } from './components/MapScreen'
+import { Waystation } from './components/Waystation'
+import { Letters } from './components/Letters'
+import { SoundSettings } from './components/SoundSettings'
+import { stageNames } from './engine/mapGenerator'
+import { useSoundtrack } from './audio/player'
 import { courseUrl, courseName } from './data/course'
 import { bossHold } from './components/bossCue'
 import { sequence } from './components/VfxLayer'
@@ -5,11 +11,10 @@ import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { useGameStore } from './store/useGameStore'
 import type { GameState } from './engine/types'
-import { CAMP_HEAL } from './engine/combat'
 import { TitleScreen } from './components/TitleScreen'
 import { ResumeForgeScreen } from './components/ResumeForgeScreen'
 import { CombatScreen, TopBar } from './components/CombatScreen'
-import { MistakeBook, ResumeExport } from './components/MistakeBook'
+import { MistakeBook } from './components/MistakeBook'
 import { Art, Flourish, relicMarks } from './components/Art'
 import { Dungeon } from './components/Dungeon'
 import { CardFace } from './components/HandBar'
@@ -19,7 +24,7 @@ import { getFloor } from './data/enemies'
 import { domains, names, rules } from './ui'
 
 function OverlayView() {
-  const { run: s, overlay, show, home } = useGameStore()
+  const { run: s, overlay, show, home, records, finish } = useGameStore()
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const node = dialog.current
@@ -45,6 +50,30 @@ function OverlayView() {
           <X />
         </button>
         {overlay === 'book' && <MistakeBook />}
+        {overlay === 'audio' && <SoundSettings />}
+        {overlay === 'records' && (
+          <div className="archives">
+            <h2>面试战绩</h2>
+            <p>只用首次挑战的进度计算硬核最高纪录。结算离场后在此留档。</p>
+            {!records.length && <p>还没有归档的面试。</p>}
+            {records.map((r, i) => (
+              <div className="result-row" key={i}>
+                <b>
+                  {r.won ? '获得 Offer' : '止步' + stageNames[r.stage].split(' · ')[0]} · {r.completed} /
+                  13
+                </b>
+                <span>
+                  {r.retried ? '复试重考' : '正式硬核'} · {r.resume ? '简历深挖' : '普通试炼'} ·{' '}
+                  {r.gender === 'male' ? '男' : '女'}求职者
+                </span>
+                <small>
+                  {new Date(r.at).toLocaleDateString('zh-CN')}　答对 {r.correct}/{r.answered}　筹码{' '}
+                  {r.coins}
+                </small>
+              </div>
+            ))}
+          </div>
+        )}
         {overlay === 'help' && (
           <div className="manual">
             <h2>
@@ -58,9 +87,10 @@ function OverlayView() {
               的四个篇章考点改编。答题后可从卷轴和错题本回看对应分集。
             </p>
             <p>
-              穿过四个区域，击败第 12 层的 AQS 队列统帅。心态降至 0
-              时本局结束。擅长领域决定「引导话题」换来的题目，普通试炼从 Redis
-              开始，简历深挖根据技术命中安排路线。
+              一面考 Redis 与 MySQL，二面深挖 JVM 与 JUC，HR
+              面考察沟通和谈薪。前两轮各走四步再挑战首领，终面走两步再挑战 HR
+              谈薪官。打破心理防线即可获得录用通知书。 擅长领域决定技术面「引导话题」的换题方向，HR
+              面只会更换情景题。
             </p>
             <h3>一回合，一道题</h3>
             <p>
@@ -75,7 +105,7 @@ function OverlayView() {
               答错会受到意图所示的攻击，先扣护盾，再扣心态。用 1
               精力净化「知识盲区」，每张留到回合末的诅咒会扣 4 心态。读完解析按 <b>空格或回车</b> 继续。
             </p>
-            {s && (
+            {s?.encounter && (
               <>
                 <h3>
                   第 {s.floor} 层 · {getFloor(s).enemyName}
@@ -97,21 +127,33 @@ function OverlayView() {
             ))}
             <h3>奖励与营地</h3>
             <p>
-              过关选择一份奖励。每三层有一位首领，前 3 位首领身后设有营地，可回复 {CAMP_HEAL}{' '}
-              心态或永久移除一张牌。
+              沿墨线选择红圈中的节点。普通战斗、精英和首领分别掉落 25、50、70
+              枚薪资筹码。精英必掉遗物。茶水间可恢复 30%
+              心态或移除一张基础牌或诅咒。驿站可购买卡牌、遗物或净化诅咒。HR 面每次答偏还会失去最多 10
+              枚筹码。
             </p>
-            <p>战斗中打开手记或牌堆会暂停计时。刷新后保留最佳战绩与历史错题，本局进度会结束。</p>
+            <h3>断点与复试</h3>
+            <p>
+              本机自动保存进度，刷新后在首页继续。通过前两轮首领并领取奖励后，保存下一轮的起点。失败后可读取本轮起点复试，计入复试战绩，历史错题保留。打开手记或声音设置会暂停答题计时。
+            </p>
           </div>
         )}
         {overlay === 'leave' && (
           <div className="text-center">
-            <h2>结束本局面试？</h2>
-            <p>本局进度将结束，已记录的错题和最佳战绩会保留。</p>
+            <h2>返回大厅？</h2>
+            <p>
+              {s?.phase === 'defeat' || s?.phase === 'victory'
+                ? '本局将归档并清除断点，无法再次复试。'
+                : '保留当前进度，稍后可从首页继续面试。'}
+            </p>
             <div className="actions">
               <button className="brass" onClick={close}>
-                继续战斗
+                留在这里
               </button>
-              <button className="royal" onClick={home}>
+              <button
+                className="royal"
+                onClick={s?.phase === 'victory' || s?.phase === 'defeat' ? finish : home}
+              >
                 返回首页
               </button>
             </div>
@@ -129,15 +171,21 @@ function OverlayView() {
             ))}
           </>
         )}
-        {s && (overlay === 'draw' || overlay === 'discard') && (
+        {s && (overlay === 'draw' || overlay === 'discard' || overlay === 'deck') && (
           <>
-            <h2>{overlay === 'draw' ? '抽牌堆' : '弃牌堆'}</h2>
+            <h2>{overlay === 'deck' ? '面试牌组' : overlay === 'draw' ? '抽牌堆' : '弃牌堆'}</h2>
             <p className="text-center">
-              {overlay === 'draw'
-                ? '牌张按名称排列，实际抽取顺序隐藏。'
-                : '抽牌堆用尽时，弃牌会重新洗入抽牌堆。'}
+              {overlay === 'deck'
+                ? '共 ' +
+                  s.deck.length +
+                  ' 张 · 诅咒 ' +
+                  s.deck.filter((c) => cards[c.cardId].isCurse).length +
+                  ' 张'
+                : overlay === 'draw'
+                  ? '牌张按名称排列，实际抽取顺序隐藏。'
+                  : '抽牌堆用尽时，弃牌会重新洗入抽牌堆。'}
             </p>
-            {Array.from(overlay === 'draw' ? s.drawPile : s.discardPile)
+            {Array.from(overlay === 'deck' ? s.deck : overlay === 'draw' ? s.drawPile : s.discardPile)
               .sort((a, b) => a.cardId.localeCompare(b.cardId))
               .map((c) => (
                 <div className="item" key={c.uid}>
@@ -159,12 +207,26 @@ function Rewards({ s }: { s: GameState }) {
   return (
     <>
       <Art id="crown" size={60} />
-      <h1>第 {s.floor} 层攻克</h1>
-      <Flourish>选择一份奖励</Flourish>
+      <h1>
+        {getFloor(s).tier === 'boss'
+          ? s.stage === 'first_round'
+            ? '一面通过'
+            : '二面通过'
+          : getFloor(s).tier === 'elite'
+            ? '击败精英面试官'
+            : '面试过关'}
+      </h1>
+      <Flourish>筹码 +{s.lastDrop} · 领取一份奖励</Flourish>
       <div className="rewards">
         {s.rewards.map((r, i) => (
           <button key={r.id} className="reward" onClick={() => send({ type: 'reward', index: i })}>
-            {r.type === 'card' ? (
+            {r.type === 'keepsake' ? (
+              <div className="relic-reward">
+                <Art id="crown" size={68} />
+                <h3>遗物 · 金印</h3>
+                <p>立即消耗，心态和上限 +6</p>
+              </div>
+            ) : r.type === 'card' ? (
               <CardFace id={r.id} />
             ) : (
               <div className="relic-reward">
@@ -179,122 +241,49 @@ function Rewards({ s }: { s: GameState }) {
           </button>
         ))}
       </div>
-      <p>{s.floor % 3 === 0 ? '领取后前往营地休整' : '领取后进入第 ' + (s.floor + 1) + ' 层'}</p>
-    </>
-  )
-}
-function Campfire({ s }: { s: GameState }) {
-  const [remove, toggle] = useState(false),
-    send = useGameStore((g) => g.send)
-  return (
-    <>
-      <Art id="fire" size={76} />
-      <h1>篝火营地</h1>
-      <Flourish>第 {s.floor} 层 · 休整</Flourish>
-      {remove ? (
-        <>
-          <p>选择一张牌，永久移出本局牌组。</p>
-          <div className="removable">
-            {s.deck.map((c) => (
-              <button
-                key={c.uid}
-                className="brass"
-                title={cards[c.cardId].description}
-                onClick={() => send({ type: 'camp', uid: c.uid })}
-              >
-                {cards[c.cardId].name}
-              </button>
-            ))}
-          </div>
-          <button className="brass" onClick={() => toggle(false)}>
-            返回营地
-          </button>
-        </>
-      ) : (
-        <>
-          <p>
-            心态{' '}
-            <strong className="num">
-              {s.hp}/{s.maxHp}
-            </strong>
-            　·　牌组 <strong className="num">{s.deck.length}</strong> 张
-          </p>
-          <p>休整一次，随后进入第 {s.floor + 1} 层。</p>
-          <div className="actions">
-            <button className="royal" onClick={() => send({ type: 'camp', uid: 'heal' })}>
-              <Art id="heart" /> 回复 {CAMP_HEAL} 心态
-            </button>
-            <button className="brass" onClick={() => toggle(true)}>
-              移除一张牌
-            </button>
-          </div>
-        </>
-      )}
-    </>
-  )
-}
-
-function Summary({ s }: { s: GameState }) {
-  const { start, show, home } = useGameStore()
-  const won = s.phase === 'victory'
-  return (
-    <>
-      <Art id={won ? 'crown' : 'skull'} size={87} />
-      <h1>{won ? '登顶尖塔' : '面试失败'}</h1>
-      <Flourish>
-        {won ? '十二层全部攻克' : '止步第 ' + s.floor + ' 层 · ' + getFloor(s).enemyName}
-      </Flourish>
       <p>
-        {s.adventure
-          ? '简历深挖 · ' + (s.adventure.source === 'ai' ? 'AI 面试官' : '离线面试官')
-          : '普通试炼'}
+        {getFloor(s).tier === 'boss' ? '领取后开启下一轮，自动写入阶段存档' : '领取后返回地图继续选路'}
       </p>
-      <div className="stats">
-        {[
-          ['答对题数', s.correct + '/' + s.answered],
-          ['命中率', Math.round((s.correct * 100) / Math.max(1, s.answered)) + '%'],
-          ['最高连击', s.bestCombo],
-          ['本局错题', s.mistakes.length],
-        ].map(([title, value]) => (
-          <div key={title}>
-            <b className="num">{value}</b>
-            {title}
-          </div>
-        ))}
-      </div>
-      <div className="actions">
-        <button className="brass" onClick={home}>
-          返回首页
-        </button>
-        {s.adventure && <ResumeExport />}
-        <button className="brass" onClick={() => show('book')}>
-          <Art id="book" size={24} /> 错题复盘
-        </button>
-        <button className="royal" onClick={() => start(s.adventure)}>
-          再战一局
-        </button>
-      </div>
     </>
   )
 }
 function AfterBattle({ s }: { s: GameState }) {
+  const { send, retry, finish, checkpoint } = useGameStore()
   return (
     <main className="world after">
       <Dungeon />
       <TopBar s={s} />
-      <section className="settlement">
-        {s.phase === 'reward' ? (
+      {s.phase === 'map' ? (
+        <MapScreen s={s} visit={(id) => send({ type: 'visit', id })} />
+      ) : s.phase === 'victory' || s.phase === 'defeat' ? (
+        <Letters s={s} retry={checkpoint?.stage === s.stage ? retry : undefined} exit={finish} />
+      ) : s.phase === 'reward' ? (
+        <section className="settlement">
           <Rewards s={s} />
-        ) : s.phase === 'campfire' ? (
-          <Campfire s={s} />
-        ) : (
-          <Summary s={s} />
-        )}
-      </section>
+        </section>
+      ) : (
+        <Waystation s={s} />
+      )}
     </main>
   )
 }
 export default function App() {
+  useSoundtrack()
+  const [failed, warn] = useState(false)
+  useEffect(() => {
+    const error = () => warn(true)
+    // Freeze the elapsed part of a timed card even if the page is closed mid-question.
+    const flush = () => {
+      if (useGameStore.getState().run) useGameStore.setState({})
+    }
+    window.addEventListener('bagu-save-failed', error)
+    window.addEventListener('pagehide', flush)
+    return () => {
+      window.removeEventListener('bagu-save-failed', error)
+      window.removeEventListener('pagehide', flush)
+    }
+  }, [])
+
   const { run, overlay, forging } = useGameStore()
   // Only wait for actual impacts. Revealing the next turn sooner would skip damage frames.
   const [finished, setFinished] = useState<GameState | null>(null)
@@ -353,6 +342,11 @@ export default function App() {
         <AfterBattle s={run} />
       )}
       {!!overlay && <OverlayView />}
+      {failed && (
+        <div role="alert" className="save-alert">
+          浏览器未能保存进度，关闭前请检查本机存储空间。
+        </div>
+      )}
     </>
   )
 }

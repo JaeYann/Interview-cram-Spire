@@ -50,7 +50,7 @@ export function resumeNotes(history: Mistake[]): string {
 export function markdown(rows: Entry[], title: string, heading = true) {
   const sections = rows.map(({ question: q, selected, floor, at, mode, count }, i) => {
     const lines = [
-      `## ${i + 1}. ${names[q.domain]} · ${q.prompt}`,
+      `## ${i + 1}. ${q.id.startsWith('hr-')?'HR':names[q.domain]} · ${q.prompt}`,
       `${mode === 'resume' ? '简历深挖' : '普通试炼'} · 第 ${floor} 层 · ${stamp(at)} · 错 ${count ?? 1} 次 · ${(q.resumeTags?.length ? q.resumeTags : q.tags).join(' / ')}`,
     ]
     if (q.codeSnippet) {

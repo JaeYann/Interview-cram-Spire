@@ -1,3 +1,5 @@
+import type { MapNode, Stage } from './mapGenerator'
+import type { Encounter } from '../data/enemies'
 import type { Adventure, CardId, CardInstance, Domain, GamePhase, Question, RelicId } from '../types/game'
 import type { EnemyId, IntentKind } from '../data/enemies'
 
@@ -21,23 +23,42 @@ export interface Mistake {
   questionId: string
   selected: number // 0..3，-1 表示背水一战超时
   floor: number
+  stage?: Stage
+  step?: number
   at: number
 }
 
 export type Reward =
+  | { type: 'keepsake'; id: 'seal' }
   | { type: 'card'; id: CardId }
   | { type: 'relic'; id: RelicId }
 
 export interface Feedback {
   selected: number
   correct: boolean
-  damage: number   // 本次输出（含穿甲，未扣除敌方护盾）
-  taken: number    // 实际扣除的心态
+  damage: number // 本次输出（含穿甲，未扣除敌方护盾）
+  taken: number // 实际扣除的心态
   insight: boolean // 顿悟
   effects: string[]
 }
 
+export type Gender = 'male' | 'female'
 export interface GameState {
+  runId: string
+  gender: Gender
+  stage: Stage
+  step: number
+  map: MapNode[]
+  path: string[]
+  encounter?: Encounter
+  coins: number
+  retried: boolean
+  lastError?: { question: Question; selected: number }
+  eventIndex: number
+  shop: Exclude<Reward, { type: 'keepsake' }>[]
+  battles: number
+  lastDrop: number
+  receipt?: string
   phase: Exclude<GamePhase, 'title'>
   adventure?: Adventure
   enemyId: EnemyId
