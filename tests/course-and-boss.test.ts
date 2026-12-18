@@ -55,7 +55,7 @@ describe('首领演出边界', () => {
       s.phase = 'combat'
       s.hand = [{ uid: 'final', cardId: 'reverse_interview' }]
       const dead = playCard(s, 'final', 1500)
-      expect(dead.phase).toBe(move.floor === 12 ? 'victory' : 'reward')
+      expect(dead.phase).toBe(move.floor === 12 || move.enemy === 'hr' ? 'victory' : 'reward')
       expect(bossCue(dead)?.kind).toBe('death')
       expect(bossHold(dead)).toBe(deathDuration + deathStart)
     },

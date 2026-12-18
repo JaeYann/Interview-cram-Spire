@@ -18,8 +18,8 @@ const result = await build({
 })
 const entry = { exports: {} }
 new Function('module', 'require', result.outputFiles[0].text)(entry, require)
-function body(id, floor) {
-  const svg = renderToStaticMarkup(createElement(entry.exports.Monster, { id, floor, phase2: true }))
+function body(id, floor, phase2 = true) {
+  const svg = renderToStaticMarkup(createElement(entry.exports.Monster, { id, floor, phase2 }))
   const w = 64,
     h = 60
   const rgba = new Resvg(svg, { fitTo: { mode: 'width', value: w } }).render().pixels
@@ -52,11 +52,20 @@ export function includeBody(fx, name) {
         },
         drawBack(p) {
           inst.drawBack?.(p)
-          const alpha =
-            name === 'unbound' ? Math.min(1, Math.max(0, (0.75 - time) / 0.43)) : mod.actorAlpha(time)
+          // Coins emerge from the ledger. Fold the owl into that point as they fly out.
+          const folding = name.startsWith('settle')
+          const fold = folding ? Math.min(1, time / 0.53) ** 2 : 0
+          const alpha = folding
+            ? 1 - fold
+            : name === 'unbound'
+              ? Math.min(1, Math.max(0, (0.75 - time) / 0.43))
+              : mod.actorAlpha(time)
           if (alpha <= 0) return
           for (let i = 0; i < pixels.length; i++) {
-            if (mask.data[i]) p.px(x + (i % mask.w), y + Math.floor(i / mask.w), pixels[i], alpha)
+            if (!mask.data[i]) continue
+            const u = x + (i % mask.w),
+              v = y + Math.floor(i / mask.w)
+            p.px(Math.round(u * (1 - fold)), Math.round(v * (1 - fold) - 16 * fold), pixels[i], alpha)
           }
         },
       }
@@ -64,9 +73,78 @@ export function includeBody(fx, name) {
   }
 }
 export function bossStrips({ gold, blue, fire, ramp, range }) {
+  const cinnabar = ramp('240a0a 460e13 76121d 991722 ce3423 ea6f3c ffd990 fffadc')
+  const jade = ramp('112326 153c3d 185555 207d76 4fa999 8be0c2 ffe6a6 fffff2')
+  const amber = ramp('301411 68250f 9c4a17 c47724 eaa336 ffc84e ffe6a0 ffffdf')
+  // Keep the original form in a lethal hit that completely skips phase two.
+  const endings = {}
+  for (const phase of [true, false]) {
+    const suffix = phase ? '' : 'Base'
+    endings['verdict' + suffix] = [
+      'spawn/dissolve-burn',
+      [0, 0, 96, 112],
+      [...range(19, 0, 3), 57, 60, 64, 68, 73, 79, 86, 96, 106],
+      { palette: cinnabar, seed: 34, actor: body('examiner', 5, phase) },
+    ]
+    endings['starfall' + suffix] = [
+      'spawn/shatter-death',
+      [2, 0, 164, 96],
+      [0, 7, 14, 21, 29, 36, 38, 40, 41, 42, 42, 43, 45, 47, 50, 53, 57, 62, 66, 70, 75, 81, 87, 98],
+      { palette: jade, seed: 51, actor: body('architect', 10, phase) },
+    ]
+    endings['settle' + suffix] = [
+      'spawn/coin-drop',
+      [0, 0, 160, 88],
+      [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 21, 25, 29, 32, 35, 38, 43, 48, 54, 60, 66, 72, 78, 84, 89],
+      {
+        palette: amber,
+        smoke: ramp('4a2319 78351a ad6437 f6cf88'),
+        coins: 13,
+        seed: 117,
+        actor: body('hr', 13, phase),
+      },
+    ]
+  }
   const shadow = ramp('1c111c 2c1729 49213a 73405d a66c7e d9a285 f6d08e fff9da')
   const ice = ramp('10212e 183950 25516a 36738d 68a5b7 a8d8e2 e2f6f5 fffef5')
   return {
+    sealStrike: [
+      'melee/hammer-smash',
+      [0, 0, 204, 112],
+      [3, 4, 5, 5, 6, 7, 8, 9, 10, 12, 14, 17, 20, 24, 28, 32, 38, 44, 50, 58],
+      { palette: cinnabar, stone: '#601e14', seed: 53 },
+    ],
+    inkstorm: [
+      'fire/fire-tornado',
+      [0, 0, 120, 152],
+      range(30, 0, 2),
+      { palette: cinnabar, height: 88, seed: 15 },
+    ],
+    orbitSlash: [
+      'melee/spin-slash',
+      [0, 0, 208, 104],
+      [1, 2, 3, 4, 5, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 17, 19, 21, 23],
+      { palette: jade, sparks: amber.slice(3).reverse(), radius: 62, seed: 35 },
+    ],
+    meridian: [
+      'arcane/magic-circle-cast',
+      [0, 0, 200, 220],
+      [0, 7, 14, 21, 28, 36, 42, 46, 49, 52, 55, 60, 65, 70, 76, 80, 86, 92, 99, 109],
+      { palette: jade, seed: 73 },
+    ],
+    gavel: [
+      'holy/smite',
+      [0, 0, 224, 176],
+      [1, 5, 9, 12, 14, 16, 17, 18, 18, 19, 21, 24, 29, 35, 42, 50, 63, 75],
+      { palette: amber, stone: '#69351a', seed: 45 },
+    ],
+    pinions: [
+      'holy/feather-burst',
+      [0, 0, 160, 160],
+      [1, 3, 5, 7, 9, 11, 13, 15, 18, 21, 24, 27, 30, 34, 38, 42, 46, 50, 54, 58, 62, 67, 73, 79, 86],
+      { palette: amber.slice(2), seed: 26 },
+    ],
+    ...endings,
     inferno: [
       'fire/flame-pillar',
       [24, 14, 136, 240],

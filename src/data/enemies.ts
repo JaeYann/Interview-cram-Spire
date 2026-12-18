@@ -1,11 +1,12 @@
 import type { Adventure, Domain, EnemyTier, FloorConfig } from '../types/game'
 import { floors } from './floors'
+import { bossNames, type Stage } from '../engine/mapGenerator'
 
 export const enemyIds = [
   'slime', 'reaper', 'bigkey', 'twins', 'disaster', 'redisson',
   'ghost', 'vampire', 'spider', 'mvcc', 'innodb',
   'gargoyle', 'leak', 'death', 'gc', 'fullgc',
-  'assassin', 'philosopher', 'foreman', 'trainer', 'aqs', 'hr',
+  'assassin', 'philosopher', 'foreman', 'trainer', 'aqs', 'examiner', 'architect', 'hr',
 ] as const
 export type EnemyId = typeof enemyIds[number]
 
@@ -229,28 +230,66 @@ export const enemies: Record<EnemyId, EnemyDef> = {
       { kind: 'heavy_attack', name: '独占唤醒' },
     ],
   },
+  examiner: {
+    id:'examiner',domain:'redis',tier:'boss',name:bossNames.first_round,maxHp:115,baseAttack:16,
+    specialDesc:'起手落印，随后封卷叠甲。生命低于一半后，重击从 20 提升至 24。',
+    intents:[
+      {kind:'heavy_attack',name:'朱印驳回',power:20},
+      {kind:'block',name:'封卷',block:10,power:12},
+      {kind:'attack',name:'逐条核验'},
+    ],
+    secondPhase:[
+      {kind:'heavy_attack',name:'朱印驳回',power:24},
+      {kind:'block',name:'密卷重封',block:14,power:14},
+      {kind:'heavy_attack',name:'朱印驳回',power:24},
+    ],
+  },
+  architect: {
+    id:'architect',domain:'jvm',tier:'boss',name:bossNames.second_round,maxHp:150,baseAttack:19,
+    specialDesc:'星轨连斩三次，随后限制出牌并叠甲。生命低于一半后，每击伤害从 6 提升至 8。',
+    intents:[
+      {kind:'multi_attack',name:'星轨三裁',power:6,strikes:3},
+      {kind:'debuff',name:'接口收束',cardLimit:2,power:15},
+      {kind:'block',name:'架构屏障',block:14},
+    ],
+    secondPhase:[
+      {kind:'multi_attack',name:'星轨三裁',power:8,strikes:3},
+      {kind:'debuff',name:'接口封锁',cardLimit:1,power:17},
+      {kind:'multi_attack',name:'星轨三裁',power:8,strikes:3},
+    ],
+  },
   hr: {
-    id:'hr',domain:'juc',tier:'boss',name:'HR 谈薪官',maxHp:145,baseAttack:17,
-    specialDesc:'答偏扣除 10 枚筹码。谈薪官会先压价、试探底线，再发出最后通牒。',
+    id:'hr',domain:'juc',tier:'boss',name:bossNames.hr_round,maxHp:145,baseAttack:17,
+    specialDesc:'答偏扣除 10 枚筹码。谈薪官会先压价、试探底线，再落下金秤。防线低于一半后，金秤基础伤害从 18 提升至 22。',
     intents:[
       {kind:'block',name:'预算封顶',block:10,power:12},
       {kind:'multi_attack',name:'连环压价',power:6,strikes:3},
       {kind:'debuff',name:'期限施压',vulnerable:2,power:9},
-      {kind:'heavy_attack',name:'最后通牒',power:18},
+      {kind:'heavy_attack',name:'金秤裁决',power:18},
+    ],
+    secondPhase:[
+      {kind:'heavy_attack',name:'金秤裁决',power:22},
+      {kind:'multi_attack',name:'终轮压价',power:7,strikes:3},
+      {kind:'debuff',name:'签约倒计时',vulnerable:2,power:10},
+      {kind:'heavy_attack',name:'金秤裁决',power:22},
     ],
   },
 }
 
 export type Encounter = { domain: Domain; tier:EnemyTier; title?:string; hr?:boolean }
-type FloorRef = { floor: number; adventure?: Adventure; encounter?:Encounter }
+export const interviewBosses = {first_round:'examiner',second_round:'architect',hr_round:'hr'} as const
+const regionalEnemies = enemyIds.filter(id => !Object.values<string>(interviewBosses).includes(id))
+type FloorRef = { stage?:Stage; floor: number; adventure?: Adventure; encounter?:Encounter }
 const actByDomain = { redis: 1, mysql: 2, jvm: 3, juc: 4 } as const
 
-export function enemyPool({ floor, adventure, encounter }: FloorRef):EnemyId[] {
+export function enemyPool({ floor, adventure, encounter, stage }: FloorRef):EnemyId[] {
+  // The recruitment round chooses the examiner. The subject still chooses the questions.
+  if(encounter?.tier==='boss' && stage) return [interviewBosses[stage]]
   if(encounter?.hr)return ['hr']
-  if(encounter)return enemyIds.filter(id=>id!=='hr' && enemies[id].domain===encounter.domain && enemies[id].tier===encounter.tier)
+  if(encounter)return regionalEnemies.filter(id=>enemies[id].domain===encounter.domain && enemies[id].tier===encounter.tier)
   const base = floors[floor - 1]
   const domain = adventure?.domains[floor - 1] ?? base.domain
-  return enemyIds.filter(id => id!=='hr' && enemies[id].domain === domain && enemies[id].tier === base.tier)
+  return regionalEnemies.filter(id => enemies[id].domain === domain && enemies[id].tier === base.tier)
 }
 
 export function getFloor(s: FloorRef & { enemyId: EnemyId }): FloorConfig {

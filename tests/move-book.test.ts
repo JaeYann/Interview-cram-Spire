@@ -53,16 +53,19 @@ describe('招式图鉴', () => {
 
 describe('首领图鉴', () => {
   const damage = {
+    examiner: [20],
+    architect: [6, 6, 6],
+    hr: [18],
     redisson: [22],
     innodb: [12, 12],
     fullgc: [35],
     aqs: [10, 10, 10],
   }
 
-  it('四域首领各有专属技能、阶段切换和死亡动画', () => {
-    expect(bossMoves[0]).toMatchObject({ enemy: 'redisson', scene: 'skill' })
-    expect(bossMoves).toHaveLength(12)
-    expect(new Set(bossMoves.map((m) => m.title)).size).toBe(12)
+  it('三轮面试与四域首领各有专属技能、阶段切换和死亡动画', () => {
+    expect(bossMoves[0]).toMatchObject({ enemy: 'examiner', scene: 'skill' })
+    expect(bossMoves).toHaveLength(21)
+    expect(new Set(bossMoves.map((m) => m.title)).size).toBe(21)
     for (const id of Object.keys(damage)) {
       expect(bossMoves.filter((m) => m.enemy === id).map((m) => m.scene)).toEqual([
         'skill',
@@ -74,7 +77,7 @@ describe('首领图鉴', () => {
 
   it.each(bossMoves)('$title 对应实战结算及首领演出，重播不依赖上一局', (move) => {
     const state = previewBoss(move)
-    expect(enemyPool(move)).toContain(move.enemy)
+    expect(enemyPool(state)).toContain(move.enemy)
     const boss = enemies[move.enemy]
     expect(state.question.domain).toBe(boss.domain)
     expect(previewBoss(move)).toEqual(state)

@@ -182,10 +182,12 @@
 
 .move-caption {
   position: absolute;
+  z-index: 1;
+  pointer-events: none;
   top: 5.5%;
   left: 50%;
   translate: -50% 0;
-  width: min(46%, 610px);
+  width: min(30%, 24em);
   text-align: center;
   text-wrap: balance;
   text-shadow:
@@ -194,7 +196,7 @@
 }
 
 .move-caption h2 {
-  font: 900 clamp(33px, 6.4vh, 72px) / 1.45 var(--latin);
+  font: 900 clamp(33px, min(6.4vh, 4.3vw), 72px) / 1.45 var(--latin);
   color: #ffe5aa;
   letter-spacing: 0.06em;
   -webkit-text-stroke: 3px #170e07;
@@ -326,15 +328,24 @@
   transform: translateY(-3px);
 }
 
+@media (min-width: 761px) and (max-aspect-ratio: 3/2) {
+  .move-field {
+    --side: 19vw;
+    --actor-h: min(26vw, 34vh);
+  }
+  .move-caption {
+    width: 32%;
+  }
+  .move-caption p {
+    font-size: clamp(15px, 1.84vw, 19px);
+  }
+}
 @media (max-width: 960px) {
   .move-rack {
     padding-inline: 1vw;
   }
   .move-row button span {
     width: min(5vw, 52px);
-  }
-  .move-caption {
-    width: 70%;
   }
   .move-caption p {
     max-width: 24em;
@@ -411,9 +422,20 @@
 
 /* 头像铜章沿用战斗原画，放大并裁去脚部。 */
 .move-book .boss-rack {
-  grid-template-columns: 4fr 3fr;
-  padding-inline: max(3vw, calc(50% - 503px));
-  column-gap: clamp(16px, 5vw, 70px);
+  grid-template-columns: 7fr 3.35fr;
+  padding-inline: max(2vw, calc(50% - 582px));
+  column-gap: clamp(12px, 3vw, 45px);
+}
+.move-theme {
+  color: #ebc47c;
+  font: 700 clamp(13px, 2vh, 19px) / 1.35 var(--serif);
+  margin-top: 1vh;
+  letter-spacing: 0.08em;
+}
+.boss-portraits button:nth-child(3) {
+  box-shadow:
+    1px 0 #25140c,
+    2px 0 #795531;
 }
 .move-book .boss-rack .move-row {
   grid-template-columns: none;
@@ -440,6 +462,12 @@
 }
 .boss-portraits button[aria-pressed='false'] svg {
   filter: sepia(0.28) brightness(0.86);
+}
+.boss-portraits button:nth-child(2) span {
+  --tone: #24594c;
+}
+.boss-portraits button:nth-child(3) span {
+  --tone: #945120;
 }
 .boss-portraits button:hover svg {
   filter: none;
@@ -475,7 +503,13 @@
     margin: 0;
   }
   .boss-rack .boss-portraits button span {
-    width: clamp(47px, 13vw, 60px);
+    width: clamp(32px, 11vw, 58px);
+  }
+  .boss-portraits button {
+    font-size: clamp(11px, 3vw, 15px);
+  }
+  .move-theme {
+    margin-top: 4px;
   }
   .boss-rack .boss-scenes button span {
     width: clamp(34px, 9vw, 42px);

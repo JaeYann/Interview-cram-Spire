@@ -1,10 +1,12 @@
 import { useGameStore } from '../store/useGameStore'
+import { bossTrackTitle, previewMusic } from '../audio/player'
+import { newStage } from '../engine/interview'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { bossPhases } from '../data/bossPhases'
 import { enemies } from '../data/enemies'
 import { answer, playCard, startBattle } from '../engine/combat'
 import { dealQuestion } from '../engine/questionPicker'
-import { accent, names, stages } from '../ui'
+import { accent, names } from '../ui'
 import { bossCue } from './bossCue'
 import { applyIntent } from '../engine/intents'
 import { Art, Flourish } from './Art'
@@ -192,6 +194,39 @@ const bossScenes = [
 
 const bosses = [
   {
+    enemy: 'examiner',
+    floor: 5,
+    turn: 1,
+    skill: { title: '朱印驳回', text: '首回合举印。答错时朱印落下，造成 20 点伤害。' },
+    phase: {
+      title: bossPhases.examiner.name,
+      text: '生命低于一半，重击升至 24 点，封卷护盾升至 14 点。',
+    },
+    death: { title: '考卷化灰', text: '朱砂印记破裂，批过的考卷在余烬中散开。一面通过。' },
+  },
+  {
+    enemy: 'architect',
+    floor: 10,
+    turn: 1,
+    skill: { title: '星轨三裁', text: '圆规绘出三道星轨，每击 6 点，护盾逐次抵扣。' },
+    phase: {
+      title: bossPhases.architect.name,
+      text: '生命低于一半，每击升至 8 点。接口封锁时只能出一张牌。',
+    },
+    death: { title: '星轨崩解', text: '星轨错位，黄铜星仪脱轴碎落。二面通过，准备谈薪。' },
+  },
+  {
+    enemy: 'hr',
+    floor: 13,
+    turn: 4,
+    skill: { title: '金秤裁决', text: '金秤倾斜，筹码砸落。基础伤害 18 点，易伤时为 27 点。' },
+    phase: {
+      title: bossPhases.hr.name,
+      text: '心理防线低于一半，金秤基础伤害升至 22 点，压价每击 7 点。',
+    },
+    death: { title: '羽落成契', text: '金羽和筹码落定，盖着火漆印的录用契约留在空中。' },
+  },
+  {
     enemy: 'redisson',
     floor: 3,
     turn: 1,
@@ -225,6 +260,12 @@ const bosses = [
   },
 ] as const
 
+const roundLabel = { examiner: '一面', architect: '二面', hr: 'HR 面' } as const
+function bossLabel(enemy: (typeof bosses)[number]['enemy']) {
+  return enemy === 'examiner' || enemy === 'architect' || enemy === 'hr'
+    ? roundLabel[enemy]
+    : names[enemies[enemy].domain]
+}
 export const bossMoves = bosses.flatMap((boss) =>
   bossScenes.map(({ key, name }) => ({
     enemy: boss.enemy,
@@ -240,6 +281,15 @@ export const bossMoves = bosses.flatMap((boss) =>
 export function previewBoss({ enemy, floor, turn, scene }: (typeof bossMoves)[number]) {
   const { domain, maxHp } = enemies[enemy]
   const s = startBattle(domain, [], 0, 1)
+  if (enemy === 'examiner' || enemy === 'architect' || enemy === 'hr') {
+    newStage(
+      s,
+      enemy === 'examiner' ? 'first_round' : enemy === 'architect' ? 'second_round' : 'hr_round',
+    )
+    s.phase = 'combat'
+    s.step = s.map.at(-1)!.step
+    s.encounter = { tier: 'boss', domain, hr: enemy === 'hr' }
+  }
   s.floor = floor
   s.enemyId = enemy
   s.turn = scene === 'skill' ? turn : 1
@@ -262,7 +312,7 @@ function BossRack({ index, select }: { index: number; select: (index: number) =>
   return (
     <nav className="move-rack boss-rack" aria-label="首领招式">
       <div>
-        <Flourish>四域首领</Flourish>
+        <Flourish>三轮面试 · 四域首领</Flourish>
         <div className="move-row boss-portraits" role="group" aria-label="选择首领">
           {bosses.map(({ enemy, floor }, i) => {
             const { domain, name } = enemies[enemy]
@@ -270,15 +320,15 @@ function BossRack({ index, select }: { index: number; select: (index: number) =>
               <button
                 key={enemy}
                 style={accent(domain)}
-                aria-label={names[domain] + ' · ' + name}
-                title={(floor <= 6 ? '一面' : '二面') + ' · ' + name}
+                aria-label={bossLabel(enemy) + ' · ' + name}
+                title={name + ' · ' + bossTrackTitle(enemy)}
                 aria-pressed={bossIndex === i}
                 onClick={() => select(i * bossScenes.length + sceneIndex)}
               >
                 <span>
                   <Monster id={enemy} floor={floor} />
                 </span>
-                {names[domain]}
+                {bossLabel(enemy)}
               </button>
             )
           })}
@@ -339,6 +389,11 @@ export function MoveBook({ close }: { close: () => void }) {
     }
     return { events: previewEvents(move), cue: undefined }
   }, [move])
+  const theme = cue?.id ?? null
+  useEffect(() => {
+    previewMusic(theme)
+    return () => previewMusic(null)
+  }, [theme])
   const hits = events.filter((e) => e.kind === 'damage')
   const motion =
     hits[0]?.target === 'enemy'
@@ -399,11 +454,11 @@ export function MoveBook({ close }: { close: () => void }) {
         <Dungeon />
         <div className="move-caption" aria-live="polite" aria-atomic="true">
           <Flourish>
-            {isBoss ? stages[enemies[move.enemy].domain] : index < playerMoves.length ? '求职者' : '考官'}{' '}
-            · {move.name}
+            {theme ? bossLabel(theme) : index < playerMoves.length ? '求职者' : '考官'} · {move.name}
           </Flourish>
           <h2>{move.title}</h2>
           <p>{move.text}</p>
+          {theme && <div className="move-theme">♫　{bossTrackTitle(theme)}</div>}
         </div>
         <div
           ref={stage}

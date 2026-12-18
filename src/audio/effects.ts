@@ -122,6 +122,31 @@ function render(ctx: BaseAudioContext, cue: SoundCue, hits: number, speed: numbe
     scatter(at, 275, 14, false)
     drum(at + 178, 47, 830, 0.46)
   }
+  // Short, uneven folds and a low flex. The creases trail the movement of the leaflet.
+  function paper(at: number, volume: number) {
+    air(at, 132, 980, volume * 0.71, 4200, 20)
+    tone(at + 26, 65, 285, volume * 0.36, 102)
+    for (let i = 0; i < 8; i++) {
+      const t = at + 13 * i + random() * 6
+      air(t, 9 + random() * 17, 3100 + random() * 3900, volume * (1 - i / 11), 1080)
+    }
+  }
+  // A ratchet clicks twice: first the moving tooth, then its lower wooden stop.
+  function ratchet(at: number, pitch: number, volume: number) {
+    tone(at, 41, pitch, volume, pitch * 0.91, 1)
+    air(at, 16, 6300, volume * 0.7)
+    tone(at + 15, 45, 290, volume * 0.74, 186, 1)
+  }
+  // Three shortening rebounds of a metal disk, with two inharmonic modes.
+  function coin(at: number, pitch: number, volume: number) {
+    for (const [i, bounce] of [0, 83, 129].entries()) {
+      const t = at + bounce
+      const gain = volume * 0.63 ** i
+      tone(t, 186 - 42 * i, pitch, gain, pitch * 0.997, 1)
+      tone(t, 111 - 24 * i, pitch * 1.91, gain * 0.34, pitch * 1.88, 1)
+      air(t, 21, 5500, gain * 0.69, 1080)
+    }
+  }
 
   switch (cue) {
     case 'select':
@@ -287,6 +312,108 @@ function render(ctx: BaseAudioContext, cue: SoundCue, hits: number, speed: numbe
       air(0, 590, 1230, 0.53, 180)
       scatter(30, 360, 20, false)
       break
+    case 'examiner-skill':
+      // Sealing press: wound-up leather, an abrupt stop, then wax and paper.
+      peak = 0.5
+      paper(0, 0.31)
+      tone(59, 300, 83, 0.36, 165, 201)
+      air(132, 239, 2730, 0.49, 245, 134)
+      drum(390, 54, 682, 1.08)
+      tone(390, 97, 461, 0.63, 169, 1)
+      air(390, 52, 5370, 0.8, 340)
+      paper(421, 0.63)
+      paper(525, 0.42)
+      scatter(447, 371, 16, false)
+      break
+    case 'examiner-phase':
+      // The ribbon peels and a draft of flame catches the edge of the scroll.
+      paper(16, 0.49)
+      paper(133, 0.39)
+      tone(16, 890, 73.4, 0.44, 146.8, 401)
+      air(254, 978, 110, 0.66, 1820, 236)
+      drum(416, 73, 505, 0.78)
+      tone(421, 849, 146.8, 0.38, 146.8, 99)
+      tone(431, 819, 219.9, 0.24, 219.9, 110)
+      scatter(454, 748, 43, false)
+      break
+    case 'examiner-death':
+      // The seal snaps in two dry cracks; warm ash hisses out behind it.
+      drum(0, 127, 207, 0.63)
+      air(5, 80, 5300, 0.72, 710)
+      drum(143, 74, 433, 0.75)
+      paper(163, 0.66)
+      paper(236, 0.48)
+      tone(205, 907, 156, 0.46, 38, 36)
+      air(282, 1125, 2000, 0.53, 80, 171)
+      scatter(279, 922, 41, false)
+      break
+    case 'architect-skill':
+      // A rotating compass releases up to three blades, one every 160 ms.
+      for (let i = 0; i < hits; i++) {
+        const t = 150 + i * 160
+        const f = [659, 988, 1318][i]
+        ratchet(t - 146, f * 1.47, 0.25)
+        tone(t - 107, 103, f * 1.3, 0.28, f * 0.72, 72)
+        air(t - 113, 158, 380, 0.45, 4120, 88)
+        ring(t, f, i === 2 ? 534 : 288, 0.57)
+        air(t, 91, 6080, 0.74, 1060)
+        drum(t + 5, i === 2 ? 77 : 116, 217, 0.51)
+      }
+      break
+    case 'architect-phase':
+      // Stagger the two escapements as the outer dial races to catch the inner one.
+      for (let i = 0; i < 11; i++) {
+        const t = 137 * i - 5.4 * i * i
+        ratchet(t, i % 2 ? 702 : 1089, 0.35)
+        ratchet(t + 43, 1726, 0.16)
+      }
+      tone(0, 1020, 82.4, 0.41, 329.6, 671)
+      sweep(488, 637, 0.32)
+      drum(933, 87, 401, 0.75)
+      notes([329.63, 493.88, 659.26], 39, 704, 0.44, 936)
+      break
+    case 'architect-death':
+      // A bent brass ring unwinds, the teeth fall away and the hub hits the ground.
+      tone(0, 822, 678, 0.32, 96, 32)
+      tone(2, 790, 684, 0.24, 102, 60)
+      for (let i = 0; i < 8; i++) ratchet(17 + i * 31 + 7.1 * i * i, 1709 - i * 131, 0.33)
+      ring(108, 990, 395, 0.47)
+      ring(319, 652, 421, 0.36)
+      drum(682, 67, 571, 0.78)
+      ring(686, 247, 731, 0.51)
+      scatter(712, 571, 19, true)
+      break
+    case 'hr-skill':
+      // The pans tilt in opposite directions, crash into the beam and spill gold.
+      peak = 0.48
+      tone(0, 337, 415, 0.23, 615, 131)
+      tone(2, 330, 615, 0.24, 308, 121)
+      air(91, 291, 1200, 0.43, 398, 143)
+      drum(390, 71, 522, 0.93)
+      ring(390, 371, 693, 0.53)
+      ring(401, 559, 549, 0.31)
+      for (let i = 0; i < 8; i++)
+        coin(425 + i * 47 + random() * 25, 1290 + random() * 817, 0.27 - i * 0.024)
+      break
+    case 'hr-phase':
+      // Two wing strokes, then the feather crown unfurls above a rising chord.
+      sweep(5, 315, 0.4)
+      sweep(297, 521, 0.58)
+      for (let i = 0; i < 5; i++) air(328 + i * 51, 206, 930, 0.21, 4490, 64)
+      notes([369.99, 554.37, 739.99, 880, 1108.73], 111, 741, 0.39, 343)
+      tone(496, 925, 184.99, 0.34, 184.99, 242)
+      coin(853, 1760, 0.23)
+      break
+    case 'hr-death':
+      // Gold falls in a last little waltz. A sheet settles, then the offer is stamped.
+      sweep(0, 485, 0.43)
+      ;[1480, 1318, 1109, 988, 880, 740].forEach((f, i) => coin(68 + i * 117, f, 0.3 - i * 0.02))
+      air(125, 809, 2000, 0.25, 345, 248)
+      paper(805, 0.52)
+      drum(1052, 96, 243, 0.73)
+      tone(1052, 60, 422, 0.52, 228, 1)
+      ring(1063, 554.37, 464, 0.3)
+      break
     case 'redisson-skill':
       for (let i = 0; i < 7; i++) ring(i * 52, 481 + (i % 3) * 139, 149, 0.28 + i * 0.015)
       sweep(122, 359, 0.61)
@@ -423,7 +550,7 @@ export function playEffect(
   let bank = banks.get(ctx)
   if (!bank) banks.set(ctx, (bank = new Map()))
   const boss = cue.includes('-')
-  const count = cue === 'innodb-skill' ? 2 : cue === 'aqs-skill' ? 3 : 1
+  const count = cue === 'innodb-skill' ? 2 : cue === 'aqs-skill' || cue === 'architect-skill' ? 3 : 1
   const hits = Math.min(count, Math.max(1, Math.round(options.hits || count)))
   const speed = boss && options.speed === 0.35 ? 0.35 : 1
   const key = cue + '-' + hits + '-' + speed

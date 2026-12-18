@@ -5,6 +5,7 @@ import { bossPhases } from '../data/bossPhases'
 import { deathStart, deathDuration, signature, type BossCue } from './bossCue'
 import type { BattleEvent } from '../engine/types'
 import '../boss.css'
+import { InterviewHit, InterviewPhase, InterviewEnding, MintShot } from './InterviewFx'
 
 const feet: [number, number] = [0.5, 0.92]
 
@@ -111,6 +112,10 @@ function Spear({ i, delay }: { i: number; delay: number }) {
 // One projectile per actual blow, including shortened chains on lethal hits.
 export function BossHit({ id, i, delay }: { id: BossId; i: number; delay: number }) {
   switch (id) {
+    case 'examiner':
+    case 'architect':
+    case 'hr':
+      return <InterviewHit id={id} i={i} delay={delay} />
     case 'redisson':
       return (
         <>
@@ -188,6 +193,10 @@ export function BossHit({ id, i, delay }: { id: BossId; i: number; delay: number
 
 function Phase({ id }: { id: BossId }) {
   switch (id) {
+    case 'examiner':
+    case 'architect':
+    case 'hr':
+      return <InterviewPhase id={id} />
     case 'redisson':
       return (
         <>
@@ -260,14 +269,19 @@ function Phase({ id }: { id: BossId }) {
   }
 }
 const remains = {
+  examiner: { name: 'verdict', base: 'verdictBase', anchor: [48, 100], width: 96 },
+  architect: { name: 'starfall', base: 'starfallBase', anchor: [82, 84], width: 164 },
+  hr: { name: 'settle', base: 'settleBase', anchor: [80, 78], width: 160 },
   redisson: { name: 'pyre', anchor: [48, 100], width: 96 },
   innodb: { name: 'fracture', anchor: [82, 84], width: 164 },
   fullgc: { name: 'sand', anchor: [48, 86], width: 176 },
   aqs: { name: 'unbound', anchor: [48, 126], width: 96 },
 } as const
 
-function Death({ id }: { id: BossId }) {
-  const { name, anchor, width } = remains[id]
+function Death({ id, enraged }: BossCue) {
+  const ending = remains[id]
+  const { anchor, width } = ending
+  const name = !enraged && 'base' in ending ? ending.base : ending.name
   return (
     <div
       className="fallen-boss"
@@ -283,6 +297,7 @@ function Death({ id }: { id: BossId }) {
         duration={deathDuration}
         delay={deathStart}
       />
+      {(id === 'examiner' || id === 'architect' || id === 'hr') && <InterviewEnding id={id} />}
       {id === 'fullgc' && (
         <Sprite
           name="clock"
@@ -299,6 +314,7 @@ function Death({ id }: { id: BossId }) {
 
 export function BossEffects({ cue }: { cue: BossCue }) {
   const { id, kind } = cue
+  if (id === 'hr' && kind === 'skill') return <MintShot />
   if (kind === 'idle' || kind === 'skill') return null
   return (
     <div className={'point enemy boss-effects ' + kind} data-boss={id}>
@@ -308,7 +324,7 @@ export function BossEffects({ cue }: { cue: BossCue }) {
           <strong className="phase-call">{bossPhases[id].name}</strong>
         </>
       ) : (
-        <Death id={id} />
+        <Death {...cue} />
       )}
     </div>
   )

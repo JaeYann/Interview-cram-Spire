@@ -9,3 +9,12 @@ https://github.com/rehan-remade/hollow-crown, Copyright (c) 2026 rehan-remade, M
 
 **Patch Pixel.** The font in `gallery/fonts` is Patch's own and is not covered by this repository's MIT license. See
 `gallery/fonts/NOTICE.md`.
+
+## Bagu Spire interview sequences
+
+The interview scenes remix PixelFX at `5294518ce7c72e48b6100a744596e0acf57f2826`.
+The examiner uses `melee/hammer-smash`, `fire/fire-tornado` and `spawn/dissolve-burn`.
+The architect uses `melee/spin-slash`, `arcane/magic-circle-cast` and `spawn/shatter-death`.
+The negotiator uses `holy/smite`, `holy/feather-burst` and `spawn/coin-drop`.
+Each finale uses both forms of the project's own SVG actors. See `tools/boss-strips.mjs`
+for the palettes, timing, frame selection and actor compositing.

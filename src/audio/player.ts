@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { useGameStore } from '../store/useGameStore'
 import type { BattleEvent, GameState } from '../engine/types'
+import type { BossId } from '../data/bossPhases'
 import { deathStart, type BossCue } from '../components/bossCue'
 import { playEffect, type SoundCue } from './effects'
 import hall from './score/hall.mp3'
@@ -11,6 +12,9 @@ import redis from './score/redis.mp3'
 import mysql from './score/mysql.mp3'
 import jvm from './score/jvm.mp3'
 import juc from './score/juc.mp3'
+import examiner from './score/examiner.mp3'
+import architect from './score/architect.mp3'
+import bargain from './score/bargain.mp3'
 
 const tracks = {
   hall: [hall, '暮色入塔'],
@@ -21,13 +25,23 @@ const tracks = {
   mysql: [mysql, '冰封回廊'],
   jvm: [jvm, '钟楼挽歌'],
   juc: [juc, '列阵长阶'],
+  examiner: [examiner, '朱印行军曲'],
+  architect: [architect, '星轨赋格'],
+  bargain: [bargain, '金秤圆舞曲'],
 }
 type Track = keyof typeof tracks
+function bossTrack(id: GameState['enemyId']): Track {
+  if (id === 'examiner' || id === 'architect') return id
+  return id === 'hr' ? 'bargain' : 'ruler'
+}
+export function bossTrackTitle(id: BossId) {
+  return tracks[bossTrack(id)][1]
+}
 export function scoreFor(s: GameState | null): Track {
   if (!s || s.phase === 'map' || s.phase === 'defeat') return 'hall'
   if (['shop', 'campfire', 'event', 'reward', 'victory'].includes(s.phase)) return 'camp'
+  if (s.encounter?.tier === 'boss') return bossTrack(s.enemyId)
   if (s.stage === 'hr_round') return 'hr'
-  if (s.encounter?.tier === 'boss') return 'ruler'
   return s.encounter?.domain ?? 'hall'
 }
 type Mixer = {
@@ -48,6 +62,18 @@ let pending: Track | undefined
 let variant = 0
 let status: 'waiting' | 'loading' | 'playing' | 'unavailable' = 'waiting'
 const listeners = new Set<() => void>()
+let preview: Track | null = null
+/** The move book borrows the mixer only. Keep previews out of the game save,
+ * and coalesce cleanup plus selection so replacing a page never restarts a song. */
+export function previewMusic(id: BossId | null): void {
+  const next = id === null ? null : bossTrack(id)
+  if (next === preview) return
+  preview = next
+  for (const changed of listeners) changed()
+  queueMicrotask(() => {
+    if (preview === next) sync()
+  })
+}
 function update(next: typeof status) {
   status = next
   for (const changed of listeners) changed()
@@ -64,8 +90,13 @@ export function useAudioStatus() {
     () => status,
     () => status,
   )
+  const chosen = useSyncExternalStore(
+    subscribe,
+    () => preview,
+    () => null,
+  )
   const track = useGameStore((g) => scoreFor(g.run))
-  return { title: tracks[track][1], state }
+  return { title: tracks[chosen ?? track][1], state }
 }
 
 function ramp(param: AudioParam, value: number, t: number, time = 0.035) {
@@ -120,7 +151,7 @@ function sync() {
   ramp(music.gain, sound ? (level * musicVolume) / 100 : 0, t, 0.08)
   ramp(effects.gain, sound ? effectsVolume / 100 : 0, t, 0.012)
   if (!sound || !musicVolume) return
-  const id = scoreFor(run)
+  const id = preview ?? scoreFor(run)
   if (id === track && pending) {
     pending = undefined
     request++

@@ -17,6 +17,18 @@ import drain from './drain.png'
 import hex from './hex.png'
 import thorn from './thorn.png'
 import charge from './charge.png'
+import sealStrike from './sealStrike.png'
+import inkstorm from './inkstorm.png'
+import orbitSlash from './orbitSlash.png'
+import meridian from './meridian.png'
+import gavel from './gavel.png'
+import pinions from './pinions.png'
+import verdict from './verdict.png'
+import starfall from './starfall.png'
+import settle from './settle.png'
+import verdictBase from './verdictBase.png'
+import starfallBase from './starfallBase.png'
+import settleBase from './settleBase.png'
 import inferno from './inferno.png'
 import molten from './molten.png'
 import pyre from './pyre.png'
@@ -49,6 +61,18 @@ export const strips = {
   hex: { src: hex, width: 136, height: 128, frames: 20 },
   thorn: { src: thorn, width: 206, height: 92, frames: 19 },
   charge: { src: charge, width: 120, height: 86, frames: 24 },
+  sealStrike: { src: sealStrike, width: 204, height: 112, frames: 20 },
+  inkstorm: { src: inkstorm, width: 120, height: 152, frames: 30 },
+  orbitSlash: { src: orbitSlash, width: 208, height: 104, frames: 19 },
+  meridian: { src: meridian, width: 200, height: 220, frames: 20 },
+  gavel: { src: gavel, width: 224, height: 176, frames: 18 },
+  pinions: { src: pinions, width: 160, height: 160, frames: 25 },
+  verdict: { src: verdict, width: 96, height: 112, frames: 28 },
+  starfall: { src: starfall, width: 164, height: 96, frames: 24 },
+  settle: { src: settle, width: 160, height: 88, frames: 25 },
+  verdictBase: { src: verdictBase, width: 96, height: 112, frames: 28 },
+  starfallBase: { src: starfallBase, width: 164, height: 96, frames: 24 },
+  settleBase: { src: settleBase, width: 160, height: 88, frames: 25 },
   inferno: { src: inferno, width: 136, height: 240, frames: 25 },
   molten: { src: molten, width: 200, height: 120, frames: 20 },
   pyre: { src: pyre, width: 96, height: 112, frames: 29 },

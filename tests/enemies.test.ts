@@ -24,10 +24,10 @@ function enter(floor: number, seed: number, adventure?: Adventure) {
 // 仅使用公开入口选怪，保证首次意图与真实对局一致。
 function encounter(id: EnemyId) {
   const enemy = enemies[id]
-  if(id==='hr'){
+  if(id==='hr'||id==='examiner'||id==='architect'){
     const s=startRun('juc',[],0,12,undefined,'male')
-    newStage(s,'hr_round')
-    s.path=s.map.filter(n=>n.col===1&&n.step<3).map(n=>n.id)
+    newStage(s,id==='examiner'?'first_round':id==='architect'?'second_round':'hr_round')
+    s.path=s.map.filter(n=>n.col===1&&n.step<s.map.at(-1)!.step).map(n=>n.id)
     return visit(s,s.map.at(-1)!.id,0)
   }
   const cfg = floors.find(f => f.domain === enemy.domain && f.tier === enemy.tier)!
@@ -50,9 +50,9 @@ const wrong = (s: GameState) => answer(s, (s.question.answerIndex + 1) % 4, s.st
 const next = (s: GameState) => advance(s, s.startedAt + 2000)
 
 describe('怪物池与动作预告', () => {
-  it('22 个独立敌人，普通层随机抽取，精英和首领固定', () => {
+  it('24 个独立敌人，普通层随机抽取，精英和首领固定', () => {
     expect(Object.keys(enemies)).toEqual(enemyIds)
-    expect(enemyIds).toHaveLength(22)
+    expect(enemyIds).toHaveLength(24)
     expect(floors.map(f => enemyPool(f).length)).toEqual([4,1,1,3,1,1,3,1,1,3,1,1])
     for (const floor of floors) {
       const drawn = new Set(Array.from({ length: 32 }, (_, seed) => enter(floor.floor, seed).enemyId))
@@ -64,7 +64,7 @@ describe('怪物池与动作预告', () => {
     const enemy = enemies[id]
     let s = encounter(id)
     expect(s.enemyHp).toBe(enemy.maxHp)
-    expect(getFloor(s)).toMatchObject({ enemyName: enemy.name, tier: enemy.tier, domain: enemy.domain })
+    expect(getFloor(s)).toMatchObject({ enemyName: enemy.name, tier: enemy.tier, domain: s.encounter?.domain ?? enemy.domain })
     const seen = new Set<string>()
     for (let i = 0; i < enemy.intents.length; i++) {
       const intent = getIntent(s)

@@ -122,11 +122,14 @@ function lockCards(s: GameState, count: number) {
 }
 
 export function syncEnemyPhase(s: GameState) {
+  if (s.enemyId === 'hr' && s.encounter?.tier !== 'boss') return
   if (!(s.enemyId in bossPhases) || s.phaseTwo || !s.enemyHp || s.enemyHp * 2 >= enemies[s.enemyId].maxHp) return
   const phase = bossPhases[s.enemyId as BossId]
   s.phaseTwo = true
   signal(s, 'enemy', 'buff', phase.name, 0, 'phase')
   log(s, phase.name + ' · ' + phase.text)
+  // A card can break the threshold before the answer. Match the new limit without replaying turn-start effects.
+  if (s.phase === 'combat' && s.enemyId === 'architect') s.cardLimit = moveFor(s).cardLimit ?? null
   if (s.enemyId !== 'innodb') return
   // 反客为主可能在作答前打入下一阶段，此时立即强化当前招式。
   if (s.phase === 'combat' && moveFor(s).lock) lockCards(s, 1)
@@ -202,7 +205,7 @@ export function getStatuses(s: GameState, target: 'player' | 'enemy'): Status[] 
   if (target === 'player') {
     if (s.weak) add('weak', '虚弱', '答题伤害降低 25%。', s.weak)
     if (s.vulnerable) add('vulnerable', '易伤', '受到的攻击伤害增加 50%。', s.vulnerable)
-    if (s.cardLimit) add('limit', '限牌 ' + (s.cardLimit - s.cardsPlayed), '本回合最多可打出 ' + s.cardLimit + ' 张牌。', 1)
+    if (s.cardLimit) add('limit', '限牌 ' + Math.max(0, s.cardLimit - s.cardsPlayed), '本回合最多可打出 ' + s.cardLimit + ' 张牌。', 1)
     if (s.hand.some(c => c.locked)) add('locked', '锁牌', '被锁定的牌本回合不可打出。', 1)
     if (s.hand.some(c => c.ttl)) add('ttl', 'TTL', '带标记的牌在回合结束时过期。', 1)
     if (s.hand.some(c => cards[c.cardId].isCurse)) add('curse', '知识盲区', '每张残留诅咒扣 4 点心态。', 1)

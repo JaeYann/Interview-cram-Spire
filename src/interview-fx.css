@@ -1,0 +1,523 @@
+/* Pivot points are in the 320 × 300 ink drawings, in both combat and the move book. */
+.boss-examiner {
+  --ritual: #ffad68;
+}
+.boss-architect {
+  --ritual: #a0e6cf;
+}
+.boss-hr {
+  --ritual: #ffdd86;
+}
+.exam-stamp,
+.exam-sash,
+.exam-awake,
+.arch-compass,
+.arch-orbit,
+.arch-awake,
+.hr-scale,
+.hr-fan,
+.hr-diadem {
+  transform-box: view-box;
+}
+.exam-stamp {
+  transform-origin: 119px 143px;
+}
+.exam-sash {
+  transform-origin: 223px 110px;
+  animation: tailwind 2.2s ease-in-out infinite alternate;
+}
+@keyframes tailwind {
+  to {
+    transform: rotate(-6deg) translateX(3px);
+  }
+}
+.boss-examiner.boss-skill.hit-player .foe .figure {
+  transform-origin: 57% 96%;
+  animation: magistrate 1s both;
+}
+.boss-examiner.boss-skill .exam-stamp {
+  animation: stamp-verdict 1s both;
+}
+@keyframes magistrate {
+  25% {
+    transform: translate(5%, -4%) rotate(5deg);
+  }
+  39%,
+  48% {
+    transform: translate(-13%, 2%) rotate(-9deg) scaleY(0.91);
+  }
+  70% {
+    transform: translate(-2%, 1%) rotate(-4deg);
+  }
+}
+@keyframes stamp-verdict {
+  22%,
+  29% {
+    transform: rotate(17deg);
+  }
+  39%,
+  49% {
+    transform: rotate(-24deg);
+  }
+  64% {
+    transform: rotate(-15deg);
+  }
+}
+.seal-block,
+.seal-mark,
+.loose-page,
+.orbit-broken,
+.orbit-forming,
+.divider-flash,
+.last-contract,
+.mint-shot {
+  position: absolute;
+  pointer-events: none;
+  overflow: visible;
+}
+.seal-block {
+  width: 84%;
+  left: 8%;
+  bottom: 22%;
+  transform-origin: 50% 96%;
+  animation: seal-drop 1s both;
+}
+@keyframes seal-drop {
+  0% {
+    opacity: 0;
+    transform: translate(76%, -78%) rotate(19deg) scale(0.08);
+  }
+  17% {
+    opacity: 1;
+    transform: translate(3%, -46%) rotate(6deg) scale(0.77);
+  }
+  26% {
+    transform: translate(-2%, -53%) rotate(-3deg);
+  }
+  39%,
+  46% {
+    transform: translateY(6%) scale(1.08, 0.82);
+    opacity: 1;
+  }
+  59% {
+    transform: translate(-4%, -21%) rotate(-7deg) scale(0.87);
+    opacity: 0;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.seal-mark {
+  width: 58%;
+  left: 21%;
+  top: 20%;
+  animation: seal-imprint 0.63s 0.39s both;
+}
+@keyframes seal-imprint {
+  from {
+    opacity: 0;
+    transform: scale(1.75) rotate(-22deg);
+  }
+  8%,
+  62% {
+    opacity: 1;
+    transform: scale(1) rotate(-11deg);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.92) translateY(24%) rotate(-15deg);
+  }
+}
+.boss-phase .exam-awake {
+  transform-origin: 158px 137px;
+  animation: rip-open 0.76s 0.38s both;
+}
+@keyframes rip-open {
+  from {
+    opacity: 0;
+    transform: scale(0.2, 1);
+  }
+  52% {
+    opacity: 1;
+    transform: scale(1.11, 1.02);
+  }
+}
+.seal-wind {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 94%;
+  animation: paired-flame 1.03s 0.32s both;
+}
+@keyframes paired-flame {
+  from {
+    opacity: 0;
+    transform: scale(0.3, 0.04);
+  }
+  38%,
+  62% {
+    transform: scale(1.12, 1.16);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1, 0.37) translateY(-146%);
+    opacity: 0;
+  }
+}
+.loose-page {
+  left: 45%;
+  top: var(--rise);
+  width: 10%;
+  animation: unbound-page 0.79s var(--wait) both;
+}
+@keyframes unbound-page {
+  from {
+    transform: translate(0, 20%) scale(0.14);
+    opacity: 0;
+  }
+  37% {
+    opacity: 1;
+    transform: translate(calc(406% * var(--side)), -150%) rotate(var(--tilt));
+  }
+  62% {
+    transform: translate(calc(494% * var(--side)), -299%) rotate(calc(var(--tilt) * 2)) scaleX(0.31);
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(439% * var(--side)), -446%) rotate(calc(var(--tilt) * 3));
+  }
+}
+.loose-page.burning {
+  animation-name: charred-page;
+  animation-duration: 0.86s;
+}
+@keyframes charred-page {
+  from {
+    opacity: 0;
+    transform: translate(-55%, 10%) rotate(0);
+  }
+  32% {
+    opacity: 1;
+    transform: translate(calc(260% * var(--side)), -160%) rotate(var(--tilt));
+  }
+  68% {
+    opacity: 1;
+    transform: translate(calc(304% * var(--side)), -238%) rotate(calc(var(--tilt) * 2)) scale(0.62);
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(430% * var(--side)), -380%) rotate(calc(var(--tilt) * 3)) scale(0.14);
+  }
+}
+
+/* The compass wrist holds at 150, 310, and 470 ms, once for each landed hit. */
+.arch-compass {
+  transform-origin: 109px 145px;
+}
+.arch-awake,
+.arch-orbit {
+  transform-origin: 177px 134px;
+}
+.arch-orbit {
+  animation: precession 25s linear infinite;
+}
+@keyframes precession {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.boss-architect.boss-skill.hit-player .foe .figure {
+  animation:
+    plot-arc 0.16s cubic-bezier(0.22, 0.6, 0.4, 1) var(--blows),
+    arc-recover 0.36s calc(0.16s * var(--blows));
+}
+@keyframes arc-recover {
+  from {
+    transform: translate(-9%, -3%) rotate(-4deg);
+  }
+}
+@keyframes plot-arc {
+  0%,
+  28% {
+    transform: translateX(2%) rotate(1deg);
+  }
+  85%,
+  100% {
+    transform: translate(-9%, -3%) rotate(-4deg);
+  }
+}
+.boss-architect.boss-skill .arch-compass {
+  animation:
+    compass-cut 0.16s var(--blows) both,
+    compass-rest 0.41s calc(0.16s * var(--blows)) forwards;
+}
+@keyframes compass-cut {
+  0% {
+    transform: rotate(-6deg);
+  }
+  52% {
+    transform: rotate(30deg);
+  }
+  90%,
+  100% {
+    transform: rotate(-19deg);
+  }
+}
+@keyframes compass-rest {
+  from {
+    transform: rotate(-19deg);
+  }
+  to {
+    transform: rotate(0);
+  }
+}
+.divider-flash {
+  width: 120%;
+  top: -10%;
+  left: -10%;
+  animation: arc-streak 0.36s calc(var(--delay) - 130ms) both;
+}
+@keyframes arc-streak {
+  from {
+    transform: rotate(var(--arc)) translateX(102%) scaleX(0.3);
+    opacity: 0;
+  }
+  36%,
+  48% {
+    transform: rotate(var(--arc));
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--arc)) translateX(-26%) scale(1.25, 0.2);
+    opacity: 0;
+  }
+}
+.boss-phase .arch-awake {
+  animation: flywheel 0.93s 0.37s both;
+}
+@keyframes flywheel {
+  from {
+    opacity: 0;
+    transform: scale(0.15) rotate(-103deg);
+  }
+  63% {
+    opacity: 1;
+    transform: scale(1.08) rotate(9deg);
+  }
+  to {
+    transform: rotate(0);
+  }
+}
+.orbit-forming,
+.orbit-broken {
+  width: 116%;
+  left: -8%;
+  top: -9%;
+}
+.orbit-forming {
+  animation: orrery 1.14s 0.3s both;
+}
+@keyframes orrery {
+  from {
+    opacity: 0;
+    transform: scale(0.15) rotate(94deg);
+  }
+  37% {
+    transform: scale(0.91) rotate(5deg);
+    opacity: 1;
+  }
+  65% {
+    transform: scale(1.06) rotate(-18deg);
+    opacity: 1;
+  }
+  to {
+    transform: scale(0.98) rotate(-58deg);
+    opacity: 0;
+  }
+}
+.orbit-broken {
+  animation: gear-slip 1.3s var(--fall-start) both;
+}
+@keyframes gear-slip {
+  from {
+    opacity: 0;
+    transform: rotate(-54deg) scale(0.81);
+  }
+  26%,
+  41% {
+    opacity: 1;
+    transform: rotate(0) scale(0.91);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(37%) rotate(28deg) scale(1.07);
+  }
+}
+.orbit-broken .orbit-segment {
+  transform-origin: 0 -90px;
+  animation: split-ring 0.62s calc(var(--fall-start) + 0.54s + var(--lag)) both;
+}
+@keyframes split-ring {
+  34% {
+    transform: translateY(-34px) rotate(21deg);
+  }
+  to {
+    transform: translate(51px, -72px) rotate(111deg);
+  }
+}
+
+/* Tip the scales to throw the embossed salary token. */
+.hr-scale {
+  transform-origin: 68px 95px;
+}
+.boss-hr.boss-skill .hr-scale {
+  animation: tip-balance 0.91s both;
+}
+@keyframes tip-balance {
+  14% {
+    transform: rotate(-18deg);
+  }
+  29%,
+  46% {
+    transform: rotate(33deg);
+  }
+  65% {
+    transform: rotate(-11deg);
+  }
+}
+.boss-hr.boss-skill.hit-player .foe .figure {
+  transform-origin: 64% 96%;
+  animation: wing-cast 0.9s both;
+}
+@keyframes wing-cast {
+  16% {
+    transform: translateX(4%) rotate(4deg) scaleY(0.94);
+  }
+  34%,
+  46% {
+    transform: translate(-7%, -5%) rotate(-6deg) scaleY(1.03);
+  }
+  72% {
+    transform: translate(2%, -1%) rotate(2deg);
+  }
+}
+.mint-shot {
+  width: calc(0.44 * var(--diam));
+  translate: -50% -50%;
+  animation: mint-arc 0.78s both;
+}
+.mint-shot svg {
+  animation: coin-spin 0.39s ease-in both;
+}
+@keyframes coin-spin {
+  0% {
+    transform: rotate(-150deg) scaleX(0.7);
+  }
+  56% {
+    transform: rotate(-90deg) scaleX(0.13);
+  }
+  100% {
+    transform: rotate(-12deg) scaleX(1);
+  }
+}
+@keyframes mint-arc {
+  0%,
+  10% {
+    opacity: 0;
+    left: calc(100% - var(--px) - 0.34 * var(--diam));
+    top: var(--py);
+    transform: scale(0.16);
+  }
+  19% {
+    opacity: 1;
+  }
+  29% {
+    left: 50%;
+    top: calc(var(--py) - 0.21 * var(--diam));
+    transform: scale(0.85);
+  }
+  50%,
+  57% {
+    opacity: 1;
+    left: var(--px);
+    top: calc(var(--py) + 0.05 * var(--diam));
+    transform: scale(1.29);
+  }
+  to {
+    opacity: 0;
+    left: calc(var(--px) - 0.14 * var(--diam));
+    top: calc(var(--py) + 0.44 * var(--diam));
+    transform: rotate(-46deg) scale(0.3);
+  }
+}
+.hr-fan {
+  transform-origin: 153px 177px;
+}
+.boss-phase .hr-fan {
+  animation: gold-fan 0.82s 0.35s both;
+}
+@keyframes gold-fan {
+  from {
+    opacity: 0;
+    transform: rotate(-48deg) scale(0.44);
+  }
+  49% {
+    opacity: 1;
+    transform: rotate(5deg) scale(1.09);
+  }
+  to {
+    transform: rotate(0);
+  }
+}
+.boss-phase .hr-diadem {
+  transform-origin: 160px 25px;
+  animation: coronation 0.68s 0.39s both;
+}
+@keyframes coronation {
+  from {
+    opacity: 0;
+    transform: translateY(-69px) scale(1.55);
+  }
+  54% {
+    opacity: 1;
+    transform: translateY(4px) scale(0.93);
+  }
+  70% {
+    transform: translateY(-6px) scale(1.06);
+  }
+}
+.last-contract {
+  width: 41%;
+  left: 29.5%;
+  top: 26%;
+  animation: job-offer 1.14s calc(var(--fall-start) + 190ms) both;
+}
+@keyframes job-offer {
+  from {
+    opacity: 0;
+    transform: translate(32%, 29%) rotate(24deg) scale(0.25);
+  }
+  31% {
+    opacity: 1;
+    transform: translate(0, -25%) rotate(-22deg) scale(1.09);
+  }
+  62% {
+    transform: translate(0, -7%) rotate(-6deg) scale(0.96);
+  }
+  to {
+    transform: translate(0, -19%) rotate(-12deg) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exam-sash,
+  .exam-stamp,
+  .exam-awake,
+  .arch-compass,
+  .arch-orbit,
+  .arch-awake,
+  .hr-fan,
+  .hr-diadem,
+  .hr-scale {
+    animation: none !important;
+  }
+}

@@ -12,9 +12,26 @@ function Pan({ x, y }: { x: number; y: number }) {
   )
 }
 
-function Scales() {
+function Scales({ phase2 }: { phase2: boolean }) {
   return (
-    <g>
+    <g className="hr-scale">
+      {phase2 && (
+        <g className="new-form">
+          {[
+            [17, 143],
+            [94, 159],
+          ].map(([x, y]) => (
+            <g key={x} transform={`translate(${x} ${y})`}>
+              {[0, 1, 2, 3].map((i) => (
+                <g key={i} transform={`translate(${(i % 2) * 3} ${i * 5})`}>
+                  {p('#ba661f', 'M0 0Q10 -5 22 0L22 5Q12 10 0 5Z', 2)}
+                  {cut('M3 1H18M3 4H7', 2, '#ffec89')}
+                </g>
+              ))}
+            </g>
+          ))}
+        </g>
+      )}
       <Pan x={30} y={108} />
       <Pan x={107} y={124} />
       {p('#945228', 'M65 91L70 92L76 111L79 185L69 206L61 187L61 109Z', 4)}
@@ -37,7 +54,7 @@ function Scales() {
   )
 }
 
-function Contract() {
+export function Contract() {
   return (
     <g transform="rotate(10 211 186)">
       {p('#9c6438', 'M167 148Q157 135 170 131L247 131Q257 132 254 151L181 156Z', 4)}
@@ -64,10 +81,43 @@ function Contract() {
   )
 }
 
+function GiltWings() {
+  return (
+    <g className="hr-awake">
+      {[1, -1].map((side) => (
+        <g key={side} transform={side === 1 ? undefined : 'translate(320 0) scale(-1 1)'}>
+          <g className="hr-fan">
+            {p('#f9bf55', 'M91 103L57 4L76 13L117 87ZM160 203L8 223L26 201L6 199L59 165Z', 4)}
+            {p('#fff4ac', 'M85 70L60 10L72 19L82 45ZM18 217L54 179L81 186Z')}
+            {[0, 1, 2, 3, 4].map((i) => (
+              <g
+                key={i}
+                transform={
+                  'translate(153 177) rotate(' +
+                  -15 * i +
+                  ') scale(' +
+                  (i === 0 ? 1 : i === 1 ? 0.83 : 0.68) +
+                  ') translate(-153 -177)'
+                }
+              >
+                {p('#55201a', 'M154 184Q24 115 22 7L61 41L51 20L87 63L85 48L137 114Z', 5)}
+                {p('#ba6826', 'M150 175Q39 106 28 18L64 48L60 36L94 84L85 74Z', 2.2)}
+                {p('#ffc652', 'M28 16Q39 98 143 171L74 85L68 64L59 60L70 80Z')}
+                {p('#fff0ad', 'M27 16L66 72L55 47ZM43 66L113 141L81 107Z')}
+                {cut('M83 96L109 115M65 69L81 78', 2.8, '#692712')}
+              </g>
+            ))}
+          </g>
+        </g>
+      ))}
+    </g>
+  )
+}
 /** Contract owl, with a brass balance and a red wax seal. */
-export function Negotiator() {
+export function Negotiator({ phase2 = false }: { phase2?: boolean }) {
   return (
     <g>
+      {phase2 && <GiltWings />}
       {/* The accountant's train and clawed boots. */}
       {p(
         '#5c1c27',
@@ -159,7 +209,7 @@ export function Negotiator() {
       {p(K, 'M101 56L140 73L143 91L123 98L111 87ZM159 77L208 51L200 81L185 97L162 88Z', 2)}
       {p('#ef7c29', 'M109 63L136 75L133 86L119 86ZM163 78L200 60L191 83L183 88L169 87Z')}
       {p('#ffe28b', 'M114 67L134 76L130 82L119 80ZM167 78L197 64L181 82L172 82Z')}
-      {p('#23100c', 'M119 69L126 72L123 83L120 79ZM173 73L183 70L178 84L174 80Z')}
+      {p(phase2 ? '#ae1712' : '#23100c', 'M119 69L126 72L123 83L120 79ZM173 73L183 70L178 84L174 80Z')}
       <g transform="rotate(-5 150 80)">
         {cut('M96 70L111 75M147 78Q151 72 161 80L207 76L224 64', 5, G)}
         {[125, 182].map((x) => (
@@ -183,13 +233,22 @@ export function Negotiator() {
       {p(O, 'M130 22L148 31L158 18L158 32L184 24L180 33L153 38L134 32Z')}
       {p('#b52518', 'M146 25L160 12L169 25L155 38Z', 2.8)}
       {p('#ffca6b', 'M151 25L159 17L156 29ZM133 21L145 26L134 25ZM173 24L192 16L187 22Z')}
+      {phase2 && (
+        <g className="hr-diadem">
+          {p('#9f4e20', 'M107 7L139 22L159 1L177 21L207 4L191 39L128 43Z', 4)}
+          {p('#ffcf5d', 'M114 13L144 28L159 7L172 26L201 10L186 31L138 36Z')}
+          {p('#a71816', 'M146 24L159 4L173 24L157 41Z', 3)}
+          {p('#fff4ae', 'M151 23L159 11L157 22L165 25L157 34L158 26Z')}
+          {cut('M129 44L159 47L189 40', 3, H)}
+        </g>
+      )}
       {p(
-        '#98302a',
+        phase2 ? '#a15715' : '#98302a',
         'M241 200L263 122L259 88L266 94L271 55L276 63L281 38L314 5L308 59L292 81L306 74L285 110L276 117L283 119L259 144L250 197Z',
         4,
       )}
       {p(
-        '#d84826',
+        phase2 ? '#ffcb51' : '#d84826',
         'M266 114L262 92L272 101L274 60L280 77L286 46L309 14L288 66L290 49ZM270 121L286 87L300 77L284 105Z',
       )}
       {p('#ffae53', 'M281 59L284 42L308 17L292 41ZM277 78L280 70L270 100Z')}
@@ -221,7 +280,7 @@ export function Negotiator() {
       {p(G, 'M70 109L95 80L114 99L111 117L87 135L71 124Z', 4)}
       {p(H, 'M85 100L96 83L107 99L94 95Z')}
       {p(O, 'M58 71L77 68L93 81L97 93L85 110L65 109L56 101L50 84Z', 4)}
-      <Scales />
+      <Scales phase2={phase2} />
       {p(Bone, 'M56 75L72 70L78 76L68 91L64 93L63 85L50 102L51 89L42 96L46 81Z', 3.6)}
       {cut('M63 85L68 77M51 89L58 81', 2.5)}
       {p(H, 'M49 82L60 76L51 85ZM69 73L75 76L67 84Z')}

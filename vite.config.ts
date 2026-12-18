@@ -4,5 +4,5 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 export default defineConfig({
   plugins: [react(), viteSingleFile()],
   base: './',
-  build: { target: 'esnext', chunkSizeWarningLimit: 10500 },
+  build: { target: 'esnext', chunkSizeWarningLimit: 13000 },
 })

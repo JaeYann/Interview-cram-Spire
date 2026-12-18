@@ -35,6 +35,14 @@ describe('PixelFX 战报回放', () => {
       const html = renderToStaticMarkup(<VfxLayer boss={cue} events={state.events} />)
       expect(html).toContain('data-pixelfx=')
       record(html)
+      if (cue?.kind === 'death' && ['examiner', 'architect', 'hr'].includes(cue.id)) {
+        const direct = renderToStaticMarkup(
+          <VfxLayer boss={{ ...cue, enraged: false }} events={state.events} />,
+        )
+        expect(direct).toMatch(/data-pixelfx="\w+Base"/)
+        expect(html).not.toMatch(/data-pixelfx="\w+Base"/)
+        record(direct)
+      }
     }
     const debuff: BattleEvent = { ...eventsFor('curse')[0], label: '易伤', fx: 'debuff' }
     record(renderToStaticMarkup(<VfxLayer events={[debuff]} />))

@@ -1,5 +1,6 @@
 // Original score, rendered once for smooth looping even when a mobile browser is busy.
 // Run from the project root with FFmpeg (libmp3lame) on PATH, or set FFMPEG.
+// To render just the interview themes: node tools/score.mjs examiner architect bargain
 import { spawnSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 mkdirSync('src/audio/score', { recursive: true })
@@ -10,6 +11,7 @@ const rand = () => (cursor = (Math.imul(cursor, 1664525) + 1013904223) >>> 0) / 
 const hz = (n) => 440 * 2 ** ((n - 69) / 12)
 const notes = {
   d: 0,
+  n: 1,
   e: 2,
   f: 3,
   g: 5,
@@ -17,6 +19,7 @@ const notes = {
   b: 8,
   c: 10,
   D: 12,
+  N: 13,
   E: 14,
   F: 15,
   G: 17,
@@ -27,6 +30,7 @@ const notes = {
 }
 const harmony = {
   d: [0, 7, 12, 15, 19],
+  n: [1, 8, 13, 17, 20],
   c: [-2, 5, 10, 14, 17],
   b: [-4, 3, 8, 12, 15],
   a: [-5, 2, 7, 11, 14],
@@ -108,8 +112,22 @@ const score = [
     'horn',
   ],
   ['hr', 41, 3, 74, 'dgbcdfcmddcgbaad', 'a fgD b ge | dfa c ge a | D FA EG gd | fb ax xEa d', 2, 'wind'],
+  // Interview themes have their own orchestration and rhythmic phrasing below.
+  ['examiner', 38, 4, 90, 'ddndgbnaddbgfgns', 'dan d - nf | gfb D NG xa | dfa D bfg d | FDa g N Ed'],
+  [
+    'architect',
+    40,
+    5,
+    124,
+    'dfgcbdgafcgbdsca',
+    'dfae fD agbg e | bD afed gd ax | Fa Ge gdb D | adfe G ce xea',
+  ],
+  ['bargain', 42, 3, 76, 'dgbafcgadmbgcgad', 'ad gf b ax | FD c gba x | aFD E Db g | ec Gex a d'],
 ]
+const selected = new Set(process.argv.slice(2))
+for (const id of selected) if (!score.some(([name]) => name === id)) throw Error('Unknown score: ' + id)
 for (const [id, key, meter, bpm, chords, line, rhythm, voice] of score) {
+  if (selected.size && !selected.has(id)) continue
   cursor = key * 37 + bpm
   const beat = 60 / bpm,
     bar = meter * beat,
@@ -209,10 +227,112 @@ for (const [id, key, meter, bpm, chords, line, rhythm, voice] of score) {
     }
   }
   const melody = line.split(' ').filter((t) => t !== '|')
+  if (melody.length !== 16 || chords.length !== 16) throw Error('Incomplete phrase: ' + id)
+
+  // The judge's four-square march. A semitone above tonic darkens the horn call.
+  // In the response the massed viols double the call one octave above the brass.
+  function march(i, h, at) {
+    const phrase = melody[i],
+      reply = i >= 8
+    const times = phrase.length === 3 ? [0, 1.5, 2] : phrase.length === 2 ? [0, 2.5] : [0]
+    sustain('bow', at - 0.03, key + h[0], bar * 0.9, 0.23, -0.1)
+    sustain('choir', at, key + h[1], bar * 0.83, 0.13, 0.14)
+    for (const b of [0, 2]) {
+      strike('drum', at + b * beat, b ? 36 : 32, b ? 0.39 : 0.63, b ? 0.13 : -0.11)
+      strike('lute', at + b * beat + 0.018, key + h[0], 0.29, -0.2)
+      sustain('bow', at + b * beat, key + h[b ? 3 : 2], beat * 0.84, 0.17, 0.24)
+    }
+    // Two short side-drum taps precede each heavy downbeat.
+    for (const b of i % 4 === 3 ? [1.5, 1.75, 2.75, 3.25, 3.5, 3.75] : [1.5, 3.5, 3.75]) {
+      strike('drum', at + b * beat, b < 2 ? 49 : 45, b === 3.75 ? 0.22 : 0.13, -0.33)
+      strike('rim', at + b * beat + 0.005, 52, 0.1, 0.24)
+    }
+    if (i % 4 === 0) strike('chime', at, key + 12, 0.22, -0.42)
+    if (phrase === '-') {
+      for (const [k, degree] of [1, 2, 3, 4].entries())
+        strike('lute', at + k * beat, key + h[degree], 0.29, 0.18)
+      return
+    }
+    for (const [j, letter] of [...phrase].entries()) {
+      const t = at + times[j] * beat
+      const len = ((times[j + 1] ?? 4) - times[j]) * beat
+      const pitch = key + 12 + notes[letter]
+      sustain('horn', t, pitch, len * 0.74, 0.195, -0.04)
+      if (reply) sustain('bow', t + 0.035, pitch + 12, len * 0.67, 0.085, 0.25)
+    }
+  }
+
+  // The architect's wheel. Two imitative figures turn against each other in
+  // 5/4, with a shorter answer in a second register and the fulcrum on beat 4.
+  function orbit(i, h, at) {
+    const phrase = melody[i]
+    const times = { 1: [0], 2: [0, 3], 3: [0, 1.5, 3], 4: [0, 1, 2, 3] }[phrase.length]
+    sustain('bow', at, key + h[0], bar * 0.96, 0.16, -0.1)
+    for (const [k, degree] of [0, 2, 3, 1, 4, 3, 1, 2, 4, 2].entries()) {
+      const time = at + k * beat * 0.5
+      const accent = k === 0 || k === 6
+      const pitch = key + h[degree] + 12
+      strike('lute', time, pitch, accent ? 0.22 : 0.108, -0.46)
+      if (k % 2 && i % 4 !== 3) strike('lute', time + beat / 4, key + h[4 - degree] + 12, 0.082, 0.51)
+      if (accent) {
+        strike('drum', time, k === 0 ? 39 : 46, 0.22, 0)
+        strike('chime', time, pitch + 12, 0.082, 0.44)
+      } else if (!(k % 2)) strike('rim', time, 74, 0.046, 0.31)
+    }
+    for (const [j, letter] of [...phrase].entries()) {
+      const start = at + times[j] * beat
+      const len = ((times[j + 1] ?? 5) - times[j]) * beat
+      const pitch = key + 24 + notes[letter]
+      sustain('wind', start, pitch, len * 0.81, 0.213, -0.24)
+      if (i < 14) sustain('bow', start + 2 * beat, pitch - 12, len * 0.53, 0.105, 0.26)
+      if (i >= 8 && i < 12) strike('chime', start, pitch, 0.097, 0.36)
+    }
+    if (i % 4 === 3) {
+      for (let k = 0; k < 7; k++)
+        strike('rim', at + bar - (beat * (7 - k)) / 4, 55 + k * 2, 0.042 + k * 0.009, 0.42 - k * 0.14)
+    }
+  }
+
+  // The owl's court waltz. The bass and two plucked chords are deliberately
+  // unbalanced; the second chord leans forward, the third comes slightly late.
+  function waltz(i, h, at) {
+    const phrase = melody[i]
+    const times = phrase.length === 3 ? [0, 1, 2.25] : phrase.length === 2 ? [0, 1.75] : [0]
+    strike('drum', at, 36, 0.197, 0.08)
+    strike('lute', at, key + h[0], 0.276, -0.05)
+    sustain('bow', at, key + h[0], beat * 1.78, 0.155, -0.08)
+    for (const [pan, b] of [
+      [-0.37, 0.94],
+      [0.38, 2.05],
+    ]) {
+      for (let j = 0; j < 3; j++) {
+        const pitch = key + h[j + 2] + 12
+        strike('lute', at + beat * b + 0.016 * j, pitch, b < 1 ? 0.145 : 0.107, pan)
+      }
+    }
+    if (i % 4 === 3) {
+      for (const [k, degree] of [4, 3, 2, 1, 0].entries())
+        strike('chime', at + beat * (1.75 + k / 4), key + h[degree] + 24, 0.081, -0.54 + 0.24 * k)
+    }
+    for (const [j, letter] of [...phrase].entries()) {
+      const t = at + times[j] * beat,
+        len = ((times[j + 1] ?? 3) - times[j]) * beat
+      const pitch = key + 12 + notes[letter]
+      sustain('choir', t, pitch, len * 0.84, 0.219, 0.08)
+      if (i >= 8) sustain('wind', t + 0.04, pitch + 12, len * 0.71, 0.109, -0.32)
+      if (j === 0) strike('chime', t, pitch + 12, 0.126, 0.25)
+    }
+    if (i % 4 === 0 || i > 11) sustain('bow', at, key + h[3], bar * 0.9, 0.09, 0.37)
+  }
+  const interview = { examiner: march, architect: orbit, bargain: waltz }[id]
   for (let i = 0; i < 16; i++) {
     const h = harmony[chords[i]],
       at = i * bar,
       busy = i >= 4 && i < 14
+    if (interview) {
+      interview(i, h, at)
+      continue
+    }
     const intensity = 0.8 + 0.2 * Math.cos((i % 4) * 0.9)
     sustain('bow', at - 0.07, key + h[0], bar, 0.25, 0)
     sustain('choir', at + 0.023, key + h[1], bar, 0.15, -0.16)
